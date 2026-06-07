@@ -1,0 +1,882 @@
+[
+  {
+    "id": "sec-store-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Куда НЕ следует записывать токен доступа (access token) пользователя в Android-приложении?",
+      "en": "Where should you NOT store a user's access token in an Android app?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "В EncryptedSharedPreferences из Jetpack Security",
+          "en": "In EncryptedSharedPreferences from Jetpack Security"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "В обычный SharedPreferences в виде открытого текста",
+          "en": "In plain SharedPreferences as cleartext"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "В зашифрованную запись, ключ к которой хранится в Android Keystore",
+          "en": "In an encrypted record whose key lives in the Android Keystore"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "В память процесса только на время сессии",
+          "en": "In process memory only for the session's duration"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Обычный `SharedPreferences` хранит данные в XML-файле в `/data/data/<package>/shared_prefs/` в открытом виде. На рутованном устройстве, через резервную копию (`adb backup`, если включён `allowBackup`) или при физическом доступе токен извлекается тривиально — это классическая уязвимость «Insecure Data Storage» по OWASP Mobile.\n\nПравильные варианты: `EncryptedSharedPreferences` (a) шифрует и ключи, и значения (AES-256-SIV для ключей, AES-256-GCM для значений), опираясь на мастер-ключ из Keystore; ручное шифрование с ключом в Keystore (c) даёт тот же эффект; хранение только в RAM на время сессии (d) безопаснее всего, так как ничего не попадает на диск. Все три — приемлемые подходы; небезопасен только вариант (b). Замечание: библиотека Jetpack Security Crypto (`EncryptedSharedPreferences`) помечена как deprecated, но как способ хранения она по-прежнему функциональна и несравнимо безопаснее открытого текста.",
+      "en": "Plain `SharedPreferences` writes data to an XML file under `/data/data/<package>/shared_prefs/` in cleartext. On a rooted device, via a backup (`adb backup` when `allowBackup` is on), or with physical access, the token is trivially recoverable — the classic OWASP Mobile 'Insecure Data Storage' flaw.\n\nThe safe options: `EncryptedSharedPreferences` (a) encrypts both keys and values (AES-256-SIV for keys, AES-256-GCM for values) using a Keystore-backed master key; manual encryption with a Keystore key (c) achieves the same; keeping it only in RAM for the session (d) is safest since nothing touches disk. All three are acceptable; only (b) is insecure. Note: the Jetpack Security Crypto library (`EncryptedSharedPreferences`) is now deprecated, but as a storage mechanism it still works and is vastly safer than cleartext."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Work with data more securely",
+        "url": "https://developer.android.com/topic/security/data"
+      }
+    ]
+  },
+  {
+    "id": "sec-store-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Что произойдёт по умолчанию, если приложение, нацеленное на Android 9 (API 28) или выше, попытается выполнить HTTP-запрос по протоколу http:// (cleartext)?",
+      "en": "By default, what happens if an app targeting Android 9 (API 28) or higher attempts an http:// (cleartext) request?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Запрос выполнится, но в Logcat появится предупреждение",
+          "en": "The request succeeds but a warning is logged to Logcat"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Запрос будет заблокирован, обычно с выбросом исключения",
+          "en": "The request is blocked, typically throwing an exception"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Запрос автоматически переключится на HTTPS",
+          "en": "The request is automatically upgraded to HTTPS"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Ничего особенного — cleartext всегда разрешён",
+          "en": "Nothing special — cleartext is always allowed"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Начиная с Android 9 (API 28) значение по умолчанию для `android:usesCleartextTraffic` равно `false`. Незашифрованный HTTP-трафик блокируется на уровне платформы: попытка обычно завершается `java.io.IOException` (например, «Cleartext HTTP traffic to ... not permitted»), а не молчаливым предупреждением.\n\nПлатформа НЕ выполняет автоматический апгрейд до HTTPS (c) — это сломало бы серверы без TLS. Чтобы разрешить cleartext точечно, нужно объявить домен в `network-security-config` через `<domain-config cleartextTrafficPermitted=\"true\">`, а не разрешать его глобально. Вариант (d) описывает поведение до API 28. Запомните: блокировка — это решение по безопасности, заставляющее использовать TLS.",
+      "en": "Starting with Android 9 (API 28), the default for `android:usesCleartextTraffic` is `false`. Unencrypted HTTP traffic is blocked at the platform level: the attempt typically fails with a `java.io.IOException` (e.g., \"Cleartext HTTP traffic to ... not permitted\"), not a silent warning.\n\nThe platform does NOT auto-upgrade to HTTPS (c) — that would break servers without TLS. To allow cleartext narrowly, declare the domain in a `network-security-config` with `<domain-config cleartextTrafficPermitted=\"true\">` rather than enabling it globally. Option (d) describes pre-API-28 behavior. The blocking is a deliberate security default that pushes you toward TLS."
+    },
+    "code": {
+      "lang": "xml",
+      "src": "<!-- res/xml/network_security_config.xml -->\n<network-security-config>\n    <domain-config cleartextTrafficPermitted=\"true\">\n        <domain includeSubdomains=\"true\">staging.internal.example</domain>\n    </domain-config>\n</network-security-config>"
+    },
+    "refs": [
+      {
+        "title": "Network security configuration",
+        "url": "https://developer.android.com/privacy-and-security/security-config"
+      }
+    ]
+  },
+  {
+    "id": "sec-store-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "При использовании AES в режиме GCM что является самой серьёзной ошибкой относительно вектора инициализации (IV / nonce)?",
+      "en": "When using AES in GCM mode, what is the most serious mistake regarding the initialization vector (IV / nonce)?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Передавать IV рядом с шифротекстом в открытом виде",
+          "en": "Transmitting the IV alongside the ciphertext in the clear"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Повторно использовать один и тот же IV с одним и тем же ключом для разных сообщений",
+          "en": "Reusing the same IV with the same key across different messages"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Использовать IV длиной ровно 12 байт (96 бит)",
+          "en": "Using an IV that is exactly 12 bytes (96 bits) long"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Генерировать IV криптографически стойким ГПСЧ",
+          "en": "Generating the IV with a cryptographically secure RNG"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "В GCM повторное использование пары (ключ, nonce) катастрофично: GCM построен на режиме счётчика (CTR), поэтому при одинаковом nonce два шифротекста дают одинаковый ключевой поток. XOR двух шифротекстов раскрывает XOR открытых текстов, а главное — становится возможным восстановить подключ аутентификации H (forbidden attack), что позволяет подделывать теги аутентификации (forgery). Один и тот же nonce уничтожает и конфиденциальность, и целостность.\n\nIV в GCM не секретен — передавать его рядом с шифротекстом (a) нормально, нужна лишь уникальность. 12 байт (c) — рекомендованный размер nonce, оптимальный для GCM (используется напрямую, без дополнительного хеширования). Генерация через `SecureRandom` (d) — корректная практика (либо детерминированный счётчик, гарантирующий уникальность). Уникальность nonce — критический инвариант GCM.",
+      "en": "In GCM, reusing a (key, nonce) pair is catastrophic. GCM is built on counter (CTR) mode, so an identical nonce produces an identical keystream for two messages. XORing the two ciphertexts reveals the XOR of the plaintexts, and crucially it enables recovery of the authentication subkey H (the 'forbidden attack'), allowing attackers to forge authentication tags. A repeated nonce breaks both confidentiality and integrity.\n\nThe IV in GCM is not secret — sending it next to the ciphertext (a) is fine; only uniqueness matters. 12 bytes (c) is the recommended, optimal nonce size for GCM (used directly, without extra hashing). Generating it with `SecureRandom` (d) is correct practice (or a deterministic counter that guarantees uniqueness). Nonce uniqueness is GCM's critical invariant."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Cryptography",
+        "url": "https://developer.android.com/privacy-and-security/cryptography"
+      }
+    ]
+  },
+  {
+    "id": "sec-store-4",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Какое утверждение о ключах, сгенерированных в Android Keystore, наиболее точно?",
+      "en": "Which statement about keys generated in the Android Keystore is most accurate?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Приложение может прочитать байты ключа, чтобы сделать резервную копию",
+          "en": "The app can read the raw key bytes in order to back them up"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Сырой материал ключа не извлекается приложением; операции выполняются системой по ссылке (alias)",
+          "en": "The raw key material is not extractable by the app; operations run via the system using an alias reference"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Ключи Keystore автоматически синхронизируются между устройствами пользователя",
+          "en": "Keystore keys automatically sync across the user's devices"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Ключи Keystore всегда хранятся в защищённом аппаратном элементе (TEE/StrongBox)",
+          "en": "Keystore keys are always stored in secure hardware (TEE/StrongBox)"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Ключевая гарантия Android Keystore — неизвлекаемость материала ключа. Приложение работает с ключом через `alias`: вы получаете объект `Key`/`PrivateKey`, передаёте его в `Cipher`/`Signature`, но сами байты остаются под контролем системы (а при аппаратной поддержке — внутри TEE или StrongBox). Это снижает поверхность атаки: даже компрометация процесса приложения не раскрывает ключ.\n\nПоэтому (a) неверно — извлечь байты нельзя, в этом весь смысл. (c) неверно: ключи Keystore привязаны к устройству и не синхронизируются. (d) — частая ловушка: аппаратная поддержка НЕ гарантирована. На API 29+ проверяйте `KeyInfo.getSecurityLevel()` (значения `TRUSTED_ENVIRONMENT`/`STRONGBOX` означают secure hardware); на API 28 и ниже — `KeyInfo.isInsideSecureHardware()`. На устройствах без TEE ключи могут быть software-backed.",
+      "en": "The core guarantee of the Android Keystore is non-extractability of key material. The app operates on a key via its `alias`: you obtain a `Key`/`PrivateKey` handle, hand it to `Cipher`/`Signature`, but the raw bytes stay under system control (and, with hardware backing, inside the TEE or StrongBox). This shrinks the attack surface: even a compromised app process cannot exfiltrate the key.\n\nSo (a) is wrong — you cannot read the bytes, which is the whole point. (c) is wrong: Keystore keys are device-bound and do not sync. (d) is a common trap: hardware backing is NOT guaranteed. On API 29+ check `KeyInfo.getSecurityLevel()` (`TRUSTED_ENVIRONMENT`/`STRONGBOX` indicate secure hardware); on API 28 and below use `KeyInfo.isInsideSecureHardware()`. On devices without a TEE, keys may be software-backed."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val kpg = KeyPairGenerator.getInstance(\n    KeyProperties.KEY_ALGORITHM_EC, \"AndroidKeyStore\")\nkpg.initialize(\n    KeyGenParameterSpec.Builder(\"my_key\",\n        KeyProperties.PURPOSE_SIGN)\n        .setDigests(KeyProperties.DIGEST_SHA256)\n        .build())\nval keyPair = kpg.generateKeyPair()\n// Inspect where the key actually lives:\nval factory = KeyFactory.getInstance(\n    keyPair.private.algorithm, \"AndroidKeyStore\")\nval info = factory.getKeySpec(\n    keyPair.private, KeyInfo::class.java)\nval hw = info.isInsideSecureHardware // may be false!"
+    },
+    "refs": [
+      {
+        "title": "Android Keystore system",
+        "url": "https://developer.android.com/privacy-and-security/keystore"
+      }
+    ]
+  },
+  {
+    "id": "sec-store-5",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Почему режим AES-ECB считается небезопасным для шифрования данных приложения?",
+      "en": "Why is AES-ECB mode considered insecure for encrypting application data?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "ECB использует слишком короткие ключи и потому легко взламывается перебором",
+          "en": "ECB uses keys that are too short and is therefore brute-forceable"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Одинаковые блоки открытого текста дают одинаковые блоки шифротекста, раскрывая структуру данных",
+          "en": "Identical plaintext blocks produce identical ciphertext blocks, leaking data patterns"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "ECB работает значительно медленнее режимов CBC и GCM",
+          "en": "ECB is significantly slower than CBC and GCM modes"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "ECB не поддерживается провайдером Android и всегда выбрасывает исключение",
+          "en": "ECB is unsupported by the Android provider and always throws"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "ECB шифрует каждый блок независимо одним и тем же ключом без связывания блоков, поэтому идентичные блоки открытого текста всегда дают идентичные блоки шифротекста. Это раскрывает структуру и повторы в данных (классический пример — «зашифрованный пингвин Tux», где силуэт остаётся виден). Для структурированных данных — JSON, заголовков, протобуферов — это серьёзная утечка, и ECB не обеспечивает семантической стойкости (IND-CPA).\n\nРазмер ключа (a) не связан с режимом — ECB может использовать AES-256. Скорость (c) у ECB как минимум не хуже (его блоки распараллеливаются). Вариант (d) неверен: `Cipher.getInstance(\"AES/ECB/PKCS5Padding\")` валиден и не бросает исключение — именно поэтому ECB легко применить по ошибке. Используйте AES-GCM (с аутентификацией) или хотя бы CBC со случайным IV.",
+      "en": "ECB encrypts each block independently with the same key and no chaining, so identical plaintext blocks always yield identical ciphertext blocks. This leaks structure and repetition in the data (the canonical 'encrypted Tux penguin' whose outline remains visible). For structured payloads — JSON, headers, protobufs — this is a serious leak, and ECB fails to provide semantic security (IND-CPA).\n\nKey size (a) is unrelated to the mode — ECB can use AES-256. Speed (c) is no worse for ECB (its blocks parallelize well). Option (d) is false: `Cipher.getInstance(\"AES/ECB/PKCS5Padding\")` is valid and does not throw — which is exactly why ECB gets used by accident. Prefer AES-GCM (authenticated) or at least CBC with a random IV."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Cryptography",
+        "url": "https://developer.android.com/privacy-and-security/cryptography"
+      }
+    ]
+  },
+  {
+    "id": "sec-store-6",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Вы настраиваете закрепление сертификатов (pinning) через NetworkSecurityConfig. Какие утверждения ВЕРНЫ? (выберите все подходящие)",
+      "en": "You are configuring certificate pinning via NetworkSecurityConfig. Which statements are TRUE? (select all that apply)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Рекомендуется закреплять хеш открытого ключа промежуточного УЦ или иметь резервный пин, чтобы пережить ротацию листового сертификата",
+          "en": "Pinning the public-key hash of an intermediate CA or keeping a backup pin is advised to survive leaf-certificate rotation"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "В <pin-set> можно задать атрибут expiration, после которого пины перестают применяться",
+          "en": "A <pin-set> can declare an expiration attribute after which the pins stop being enforced"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Пины в <pin-set> — это хеши самого DER-сертификата целиком (по принципу его отпечатка)",
+          "en": "Pins in a <pin-set> are hashes of the entire DER certificate (its fingerprint)"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Пиннинг из NetworkSecurityConfig применяется автоматически и к собственным сокетам/SSLContext приложения без участия системы",
+          "en": "NetworkSecurityConfig pinning automatically applies to the app's own raw sockets/SSLContext without system involvement"
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b"
+    ],
+    "explanation": {
+      "ru": "(a) верно: правильная практика — пиннить SPKI промежуточного УЦ и/или иметь резервный пин (`<pin>`), иначе плановая ротация листового сертификата заблокирует приложение. Документация Android прямо рекомендует всегда включать резервный пин. (b) верно: атрибут `expiration` (формат `yyyy-MM-dd`) — намеренный предохранитель: по истечении срока пиннинг отключается (fail-open), чтобы устаревшее приложение не «окирпичилось» из-за невозможности обновить пины.\n\n(c) неверно: пины — это base64 SHA-256 от `SubjectPublicKeyInfo` (хеш открытого ключа), а не отпечаток всего сертификата; именно поэтому ключ переживает перевыпуск сертификата. (d) неверно: декларативный пиннинг применяется к стандартному стеку (HttpsURLConnection, OkHttp через системный trust manager), но если приложение строит собственный `SSLContext`/`TrustManager` или использует сырые сокеты, конфигурация может не действовать — это типичная ошибка.",
+      "en": "(a) is true: best practice is to pin the intermediate CA's SPKI and/or keep a backup `<pin>`, otherwise a routine leaf-cert rotation locks users out. The Android docs explicitly recommend always including a backup pin. (b) is true: the `expiration` attribute (format `yyyy-MM-dd`) is a deliberate safety valve — once it passes, pinning is disabled (fail-open) so a stale app isn't bricked by an inability to update pins.\n\n(c) is false: pins are base64 SHA-256 of the `SubjectPublicKeyInfo` (the public-key hash), not the whole-certificate fingerprint; that's precisely why the key survives certificate reissuance. (d) is false: declarative pinning applies to the standard stack (HttpsURLConnection, OkHttp via the system trust manager), but if the app builds its own `SSLContext`/`TrustManager` or uses raw sockets, the config may not take effect — a classic pitfall."
+    },
+    "code": {
+      "lang": "xml",
+      "src": "<domain-config>\n    <domain includeSubdomains=\"true\">api.example.com</domain>\n    <pin-set expiration=\"2027-01-01\">\n        <!-- base64 SHA-256 of the SubjectPublicKeyInfo -->\n        <pin digest=\"SHA-256\">k3XnEYQCK79AtL9GYnT/nyhsabas03V+bhRQYHQbpXU=</pin>\n        <!-- backup pin for rotation -->\n        <pin digest=\"SHA-256\">YLh1dUR9y6Kja30RrAn7JKnbQG/uEtLMkBgFF2Fuihg=</pin>\n    </pin-set>\n</domain-config>"
+    },
+    "refs": [
+      {
+        "title": "Network security configuration",
+        "url": "https://developer.android.com/privacy-and-security/security-config"
+      }
+    ]
+  },
+  {
+    "id": "sec-store-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Вы создаёте ключ в Keystore с setUserAuthenticationRequired(true) для шифрования, требующего биометрии. Что произойдёт, если пользователь зарегистрирует новый отпечаток (или сбросит/добавит биометрию) после создания ключа?",
+      "en": "You create a Keystore key with setUserAuthenticationRequired(true) for biometric-gated encryption. What happens if the user enrolls a new fingerprint (or otherwise adds/resets biometrics) after the key was created?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Ничего: ключ продолжает работать, биометрия не влияет на сам ключ",
+          "en": "Nothing: the key keeps working; biometrics don't affect the key itself"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Ключ безвозвратно инвалидируется, и при попытке его использовать выбрасывается KeyPermanentlyInvalidatedException",
+          "en": "The key is permanently invalidated, and using it throws KeyPermanentlyInvalidatedException"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Ключ автоматически перепривязывается к новому отпечатку без участия приложения",
+          "en": "The key automatically re-binds to the new fingerprint with no app involvement"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Новый отпечаток получит доступ к ключу только после перезагрузки устройства",
+          "en": "The new fingerprint gains access to the key only after a device reboot"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Если ключ авторизован только под биометрию, он по умолчанию инвалидируется при добавлении новых биометрических данных (это поведение управляется `setInvalidatedByBiometricEnrollment(true)`, значение по умолчанию). Добавление нового отпечатка/лица или удаление всех необратимо инвалидирует ключ. При следующем использовании `Cipher.init()` выбрасывает `KeyPermanentlyInvalidatedException`. Это защита: иначе злоумышленник, добавив свой отпечаток, получил бы доступ к данным под чужим ключом.\n\nПравильная реакция приложения — поймать исключение, удалить старый ключ из Keystore и пересоздать его (что обычно требует повторного входа или ре-шифрования данных). Поэтому (a), (c) и (d) неверны: ключ не «перепривязывается» сам и не оживает после перезагрузки. Если же намеренно создать ключ с `setInvalidatedByBiometricEnrollment(false)`, инвалидации при добавлении биометрии не будет — но это осознанный компромисс безопасности.",
+      "en": "If the key is authorized only for biometric credentials, it is invalidated by default whenever new biometric enrollments are added (this behavior is governed by `setInvalidatedByBiometricEnrollment(true)`, the default). Adding a new fingerprint/face or clearing all of them irreversibly invalidates the key. The next use throws `KeyPermanentlyInvalidatedException` from `Cipher.init()`. This is a protection: otherwise an attacker who enrolled their own fingerprint could unlock data under someone else's key.\n\nThe correct app response is to catch the exception, delete the stale key from the Keystore, and regenerate it (usually requiring re-authentication or re-encrypting data). So (a), (c), and (d) are wrong: the key does not self-rebind and does not revive after reboot. If you deliberately build the key with `setInvalidatedByBiometricEnrollment(false)`, enrollment won't invalidate it — but that's a conscious security trade-off."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val spec = KeyGenParameterSpec.Builder(\n    \"bio_key\",\n    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)\n    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)\n    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)\n    .setUserAuthenticationRequired(true)\n    .setInvalidatedByBiometricEnrollment(true) // default; key dies on new enrollment\n    .build()\n// On use:\ntry {\n    cipher.init(Cipher.ENCRYPT_MODE, key)\n} catch (e: KeyPermanentlyInvalidatedException) {\n    keyStore.deleteEntry(\"bio_key\") // regenerate + re-auth\n}"
+    },
+    "refs": [
+      {
+        "title": "Android Keystore system",
+        "url": "https://developer.android.com/privacy-and-security/keystore"
+      }
+    ]
+  },
+  {
+    "id": "sec-store-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Команда хочет защитить мастер-ключ EncryptedSharedPreferences более строгим аппаратным элементом. Что наиболее точно описывает StrongBox Keymaster и его практические компромиссы?",
+      "en": "A team wants to back the EncryptedSharedPreferences master key with stronger hardware. Which statement most accurately describes StrongBox Keymaster and its practical trade-offs?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "StrongBox — это выделенный защищённый аппаратный модуль (отдельный secure element/чип); он есть не на всех устройствах, и криптооперации в нём заметно медленнее, чем в TEE",
+          "en": "StrongBox is a dedicated tamper-resistant hardware module (a separate secure element/chip); it isn't on every device, and crypto operations in it are noticeably slower than in the TEE"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "StrongBox — это просто программный режим Keystore, доступный на любом устройстве с Android 9+",
+          "en": "StrongBox is just a software Keystore mode available on any device with Android 9+"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "StrongBox ускоряет массовое шифрование, поэтому его стоит использовать для всех ключей шифрования данных без исключений",
+          "en": "StrongBox speeds up bulk encryption, so it should be used for all data-encryption keys unconditionally"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "StrongBox делает материал ключа извлекаемым для удобства резервного копирования",
+          "en": "StrongBox makes key material extractable to ease backups"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "StrongBox (API 28+) — это реализация Keystore/KeyMint на отдельном, устойчивом к взлому защищённом элементе (отдельный чип/secure element со своим CPU, защищённым хранилищем, аппаратным ГСЧ и защищённым таймером), отличном от TEE основного процессора. Запрашивается через `setIsStrongBoxBacked(true)`. Он даёт более высокий уровень гарантий, но присутствует не на всех устройствах и имеет ограничения: меньше места для ключей, меньше параллельных операций и существенно более низкая производительность, поэтому он плохо подходит для частых или объёмных операций.\n\nГрамотный паттерн — `try/catch` на `StrongBoxUnavailableException` с откатом на обычный TEE-ключ. Поэтому (a) верно, а (c) опасно: StrongBox медленнее, а не быстрее, и его не стоит применять «для всего». (b) неверно — это аппаратный, а не программный механизм. (d) противоречит самой сути Keystore: материал ключа остаётся неизвлекаемым.",
+      "en": "StrongBox (API 28+) is a Keystore/KeyMint implementation running on a separate, tamper-resistant secure element (a dedicated chip with its own CPU, secure storage, hardware RNG, and secure timer), distinct from the main processor's TEE. You request it via `setIsStrongBoxBacked(true)`. It offers a higher assurance level but is not present on all devices and comes with constraints: limited key storage, fewer concurrent operations, and substantially lower throughput, making it ill-suited to frequent or bulk operations.\n\nThe robust pattern is a `try/catch` on `StrongBoxUnavailableException` with a fallback to a normal TEE-backed key. So (a) is correct, and (c) is dangerous: StrongBox is slower, not faster, and shouldn't be used 'for everything'. (b) is wrong — it is hardware, not software. (d) contradicts the Keystore's core property: key material stays non-extractable."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "fun buildSpec(strongBox: Boolean) =\n    KeyGenParameterSpec.Builder(\"master\",\n        KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)\n        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)\n        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)\n        .setIsStrongBoxBacked(strongBox)\n        .build()\n\nval gen = KeyGenerator.getInstance(\"AES\", \"AndroidKeyStore\")\ntry {\n    gen.init(buildSpec(true)); gen.generateKey()\n} catch (e: StrongBoxUnavailableException) {\n    gen.init(buildSpec(false)); gen.generateKey() // fallback to TEE\n}"
+    },
+    "refs": [
+      {
+        "title": "Android Keystore system",
+        "url": "https://developer.android.com/privacy-and-security/keystore"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Вы реализуете хранение OAuth2 refresh-токена в Android-приложении. Какой вариант хранения наиболее безопасен по умолчанию?",
+      "en": "You are implementing storage of an OAuth2 refresh token in an Android app. Which storage option is the most secure by default?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "В обычном SharedPreferences в виде открытого текста",
+          "en": "In plain SharedPreferences as cleartext"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "С шифрованием ключом, привязанным к Android Keystore (например, через EncryptedSharedPreferences из Jetpack Security)",
+          "en": "Encrypted with a key bound to the Android Keystore (e.g., via EncryptedSharedPreferences from Jetpack Security)"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "В строковом ресурсе strings.xml внутри APK",
+          "en": "In a string resource strings.xml inside the APK"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "В файле на внешнем хранилище (external storage)",
+          "en": "In a file on external storage"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Правильный ответ — хранение с шифрованием ключом из Android Keystore. Ключи, сгенерированные в Keystore, не покидают защищённое хранилище (на поддерживающих устройствах — аппаратное TEE/StrongBox), а ключевой материал недоступен самому приложению: оно может лишь запрашивать операции шифрования/дешифрования. `EncryptedSharedPreferences` (Jetpack Security) шифрует и значения, и имена ключей таким Keystore-ключом, что защищает данные даже при прямом доступе к файлу. Учтите: класс `EncryptedSharedPreferences` помечен как deprecated в свежих версиях `androidx.security:security-crypto` — сам же принцип «шифровать секреты ключом из Keystore» остаётся актуальным (можно использовать Keystore напрямую через `KeyGenParameterSpec` + `Cipher`).\n\nОстальные варианты небезопасны: обычный `SharedPreferences` хранит данные в открытом виде в `/data/data/<pkg>/`, что доступно при root или через резервные копии. `strings.xml` зашит в APK и тривиально извлекается распаковкой — это вообще не место для секретов (OWASP Mobile: Insecure Data Storage / Hardcoded Secrets). Внешнее хранилище исторически было world-readable и доступно другим приложениям, поэтому категорически не подходит для токенов.",
+      "en": "The correct answer is storing the token encrypted with an Android Keystore-backed key. Keys generated in the Keystore never leave the secure store (hardware-backed TEE/StrongBox where available), and the key material is inaccessible even to the app — it can only request encrypt/decrypt operations. `EncryptedSharedPreferences` (Jetpack Security) encrypts both values and key names with such a Keystore-backed key, protecting data even if the file is read directly. Note: the `EncryptedSharedPreferences` class is deprecated in recent versions of `androidx.security:security-crypto`, but the principle of encrypting secrets with a Keystore key still holds (you can use the Keystore directly via `KeyGenParameterSpec` + `Cipher`).\n\nThe other options are insecure: plain `SharedPreferences` stores data in cleartext under `/data/data/<pkg>/`, readable with root or via backups. `strings.xml` is baked into the APK and trivially extracted by unzipping — never a place for secrets (OWASP Mobile: Insecure Data Storage / Hardcoded Secrets). External storage was historically world-readable and accessible to other apps, so it is wholly unsuitable for tokens."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Android Keystore system",
+        "url": "https://developer.android.com/training/articles/keystore"
+      },
+      {
+        "title": "Work with data more securely (Jetpack Security)",
+        "url": "https://developer.android.com/privacy-and-security/cryptography"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Что в первую очередь означает атрибут android:exported=\"true\" для Activity в манифесте?",
+      "en": "What does the android:exported=\"true\" attribute on an Activity in the manifest primarily mean?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Activity может быть запущена компонентами других приложений",
+          "en": "The Activity can be launched by components of other apps"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Activity автоматически шифрует все свои данные",
+          "en": "The Activity automatically encrypts all of its data"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Activity будет работать только в фоновом процессе",
+          "en": "The Activity will run only in a background process"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Activity нельзя добавить в стек задач (task)",
+          "en": "The Activity cannot be added to a task back stack"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`android:exported=\"true\"` делает компонент доступным для внешних приложений: его можно запустить интентом из другого процесса. Это ключевой момент безопасности (OWASP Mobile: неправильно настроенные экспортированные компоненты). Экспортированная Activity без проверки прав может позволить обход аутентификации, подмену данных или утечку через переданные Intent extras.\n\nНачиная с Android 12 (API 31) атрибут `exported` обязателен для компонентов с intent-фильтрами — его отсутствие приведёт к ошибке при сборке/установке, что вынуждает разработчика осознанно выбирать значение. Без intent-фильтра значение по умолчанию — `false`.\n\nОстальные варианты неверны: атрибут не имеет отношения к шифрованию данных, к выбору процесса (это `android:process`) или к управлению стеком задач (`launchMode`, `taskAffinity`). Если компонент должен быть доступен только внутри приложения, ставьте `exported=\"false\"` и при необходимости защищайте его сигнатурным разрешением.",
+      "en": "`android:exported=\"true\"` makes the component reachable by external apps: it can be started via an Intent from another process. This is a key security concern (OWASP Mobile: misconfigured exported components). An exported Activity without permission checks can enable authentication bypass, data tampering, or leakage via passed Intent extras.\n\nFrom Android 12 (API 31) the `exported` attribute is mandatory for components that declare intent filters — omitting it causes a build/install error, forcing developers to choose consciously. Without an intent filter the default is `false`.\n\nThe other options are wrong: the attribute has nothing to do with encrypting data, choosing a process (that is `android:process`), or back-stack management (`launchMode`, `taskAffinity`). If a component should be internal only, set `exported=\"false\"` and, where needed, protect it with a signature-level permission."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "<activity> manifest element (exported)",
+        "url": "https://developer.android.com/guide/topics/manifest/activity-element"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Почему для нативных мобильных приложений в OAuth2 рекомендуется Authorization Code flow с PKCE, а не Implicit flow?",
+      "en": "Why is the Authorization Code flow with PKCE recommended for native mobile apps in OAuth2 instead of the Implicit flow?"
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val verifier = generateCodeVerifier() // 43-128 chars, high entropy\nval challenge = base64UrlNoPadding(sha256(verifier.toByteArray()))\n// Authorization request\nval authUri = Uri.parse(authEndpoint)\n    .buildUpon()\n    .appendQueryParameter(\"response_type\", \"code\")\n    .appendQueryParameter(\"code_challenge\", challenge)\n    .appendQueryParameter(\"code_challenge_method\", \"S256\")\n    .appendQueryParameter(\"redirect_uri\", redirectUri)\n    .build()\n// Token request later includes: code_verifier = verifier"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "PKCE защищает от перехвата кода авторизации вредоносным приложением, перехватившим redirect URI",
+          "en": "PKCE protects against interception of the authorization code by a malicious app that hijacks the redirect URI"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "PKCE полностью устраняет необходимость в HTTPS для запросов к серверу авторизации",
+          "en": "PKCE completely removes the need for HTTPS on requests to the authorization server"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "PKCE шифрует access-токен на стороне клиента перед отправкой",
+          "en": "PKCE encrypts the access token on the client side before sending it"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "PKCE позволяет хранить client secret прямо в приложении безопасно",
+          "en": "PKCE makes it safe to embed the client secret directly in the app"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "PKCE (RFC 7636) решает проблему перехвата кода авторизации на публичных клиентах. Мобильное приложение — публичный клиент: оно не может надёжно хранить client secret. При обычном code flow вредоносное приложение, зарегистрировавшее тот же custom-scheme redirect URI, может перехватить код и обменять его на токен. PKCE привязывает запрос: клиент отправляет `code_challenge = BASE64URL(SHA256(code_verifier))`, а при обмене кода предъявляет исходный `code_verifier`. Сервер проверяет соответствие, поэтому перехваченный код бесполезен без verifier'а.\n\nImplicit flow возвращал токен прямо в редиректе (в URL-фрагменте), что делало его уязвимым к утечке и не давало refresh-токенов; современный best practice (OAuth 2.1 и BCP для нативных приложений RFC 8252) — code flow + PKCE.\n\nОстальные варианты ложны: PKCE не заменяет HTTPS (TLS обязателен), ничего не шифрует и не делает безопасным встраивание client secret — публичные клиенты вообще не должны его иметь.",
+      "en": "PKCE (RFC 7636) solves authorization-code interception for public clients. A mobile app is a public client: it cannot safely keep a client secret. In a plain code flow, a malicious app that registered the same custom-scheme redirect URI could intercept the code and exchange it for tokens. PKCE binds the request: the client sends `code_challenge = BASE64URL(SHA256(code_verifier))`, then presents the original `code_verifier` at token exchange. The server checks the match, so a stolen code is useless without the verifier.\n\nThe Implicit flow returned the token directly in the redirect (URL fragment), making it leak-prone and providing no refresh tokens; modern best practice (OAuth 2.1 and the native-app BCP RFC 8252) is code flow + PKCE.\n\nThe others are false: PKCE does not replace HTTPS (TLS is still required), encrypts nothing, and does not make embedding a client secret safe — public clients should not have one at all."
+    },
+    "refs": [
+      {
+        "title": "OAuth 2.0 for Native Apps (RFC 8252)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc8252"
+      },
+      {
+        "title": "Proof Key for Code Exchange (RFC 7636)",
+        "url": "https://datatracker.ietf.org/doc/html/rfc7636"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-4",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Вы используете WebView, который загружает частично недоверенный контент. Какие меры реально снижают риск выполнения вредоносного кода и утечки данных? (выберите все верные)",
+      "en": "You use a WebView that loads partially untrusted content. Which measures genuinely reduce the risk of malicious code execution and data leakage? (select all that apply)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Не вызывать addJavascriptInterface, если интерфейс нативного объекта не нужен",
+          "en": "Avoid calling addJavascriptInterface if a native bridge object is not needed"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Отключить доступ к файловой системе: setAllowFileAccess(false) и не использовать file:// для загрузки недоверенного контента",
+          "en": "Disable file system access: setAllowFileAccess(false) and avoid loading untrusted content via file://"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Включить setJavaScriptEnabled(true), потому что это само по себе изолирует скрипты",
+          "en": "Enable setJavaScriptEnabled(true) because it sandboxes scripts on its own"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Помечать методы моста аннотацией @JavascriptInterface и держать их состав минимальным — только так нужные методы становятся доступны из JS на API 17+",
+          "en": "Annotate bridge methods with @JavascriptInterface and keep that set minimal — only then are the intended methods reachable from JS on API 17+"
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": {
+      "ru": "Верны a, b и d. **a:** `addJavascriptInterface` — главный вектор: он отдаёт JS-коду нативный объект; на старых API (< 17) через рефлексию можно было добраться до Runtime и выполнить произвольный код. Если мост не нужен — не создавайте его. **b:** `setAllowFileAccess(false)` и отказ от загрузки недоверенного контента по `file://` предотвращают чтение локальных файлов; также стоит отключить `setAllowFileAccessFromFileURLs`/`setAllowUniversalAccessFromFileURLs`. **d:** начиная с API 17 из JS доступны только методы, явно помеченные `@JavascriptInterface`; поэтому корректная мера — аннотировать ровно те методы, что нужны, и держать их набор минимальным, сокращая поверхность атаки.\n\n**c неверно:** `setJavaScriptEnabled(true)` просто включает выполнение JS и НЕ изолирует скрипты; для недоверенного контента это, наоборот, увеличивает риск XSS и злоупотребления мостом. Включать JS нужно только при реальной необходимости и с минимальными разрешениями.",
+      "en": "a, b and d are correct. **a:** `addJavascriptInterface` is the main vector: it hands a native object to JS; on old APIs (< 17) reflection could reach Runtime and run arbitrary code. If you do not need the bridge, do not create it. **b:** `setAllowFileAccess(false)` and not loading untrusted content via `file://` prevent local file reads; you should also disable `setAllowFileAccessFromFileURLs`/`setAllowUniversalAccessFromFileURLs`. **d:** since API 17 only methods explicitly annotated `@JavascriptInterface` are reachable from JS; the correct measure is to annotate exactly the methods you need and keep that set minimal, shrinking the attack surface.\n\n**c is wrong:** `setJavaScriptEnabled(true)` merely enables JS execution and does NOT sandbox scripts; for untrusted content it actually increases XSS and bridge-abuse risk. Enable JS only when truly required and with the least possible privileges."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "WebView.addJavascriptInterface",
+        "url": "https://developer.android.com/reference/android/webkit/WebView"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-5",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Приложение принимает диплинк app://profile?id=42 и сразу показывает профиль с этим id, обращаясь к /api/users/42 с токеном текущего пользователя. Какая основная уязвимость здесь наиболее вероятна?",
+      "en": "An app handles the deep link app://profile?id=42 and immediately shows that profile by calling /api/users/42 with the current user's token. Which vulnerability is most likely here?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "IDOR: сервер не проверяет, что запрашиваемый id принадлежит/доступен текущему пользователю",
+          "en": "IDOR: the server does not check that the requested id belongs to or is accessible by the current user"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Tapjacking из-за наложения окна поверх профиля",
+          "en": "Tapjacking due to a window overlay on top of the profile"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Утечка ключа Keystore при чтении диплинка",
+          "en": "Keystore key leakage when reading the deep link"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "SQL-инъекция в локальной базе Room",
+          "en": "SQL injection into the local Room database"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Главная проблема — IDOR (Insecure Direct Object Reference), классический случай нарушения контроля доступа на сервере (OWASP Mobile: Inadequate Authorization; в OWASP API Security это BOLA). Диплинк передаёт `id`, который напрямую подставляется в API-запрос. Если бэкенд авторизует запрос только по валидному токену, но НЕ проверяет, что `42` принадлежит этому пользователю или что у него есть право его видеть, злоумышленник может перебирать id и читать чужие профили. Важный нюанс: проверка должна быть на сервере — клиентские проверки тривиально обходятся. Диплинки усугубляют риск, так как параметры легко контролируются извне.\n\nОстальные варианты не следуют из описания: tapjacking — это атака наложением UI, здесь её нет; ключи Keystore не извлекаются при чтении параметра; SQL-инъекция в Room возможна лишь при конкатенации сырого SQL, а в сценарии запрос идёт к REST API, а не к локальной БД.",
+      "en": "The core issue is IDOR (Insecure Direct Object Reference), a classic broken-access-control flaw on the server (OWASP Mobile: Inadequate Authorization; in OWASP API Security this is BOLA). The deep link carries `id`, which is plugged straight into the API request. If the backend authorizes the request by a valid token but does NOT verify that `42` belongs to or is viewable by this user, an attacker can enumerate ids and read other users' profiles. Key nuance: the check must live on the server — client-side checks are trivially bypassed. Deep links amplify the risk because parameters are easily attacker-controlled.\n\nThe other options do not follow from the description: tapjacking is a UI-overlay attack, absent here; Keystore keys are not extracted by reading a parameter; SQL injection into Room requires raw concatenated SQL, whereas this scenario hits a REST API, not a local DB."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "OWASP Mobile Top 10",
+        "url": "https://owasp.org/www-project-mobile-top-10/"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-6",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Что на самом деле обеспечивает обфускация кода с помощью R8/ProGuard в релизной сборке Android?",
+      "en": "What does code obfuscation via R8/ProGuard in a release Android build actually provide?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Затрудняет обратную разработку (переименование символов, удаление неиспользуемого кода), но не делает приложение криптографически защищённым",
+          "en": "Raises the cost of reverse engineering (symbol renaming, dead-code stripping) but does not make the app cryptographically secure"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Шифрует весь байткод, делая декомпиляцию невозможной",
+          "en": "Encrypts all bytecode, making decompilation impossible"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Гарантирует, что зашитые в код секреты невозможно извлечь",
+          "en": "Guarantees that secrets hardcoded in the code cannot be extracted"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Защищает приложение от запуска на устройствах с root",
+          "en": "Protects the app from running on rooted devices"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "R8 (заменивший ProGuard как стандартный shrinker/обфускатор в Android Gradle Plugin) переименовывает классы, методы и поля в короткие бессмысленные имена, удаляет неиспользуемый код (tree shaking) и оптимизирует байткод. Это повышает стоимость анализа и уменьшает размер APK, но НЕ является механизмом безопасности: код по-прежнему можно декомпилировать (jadx, apktool), а строки и логику — восстановить.\n\nКлючевой принцип из OWASP MASVS: обфускация — это защита в глубину, а не граница безопасности. Любой секрет, зашитый в клиент, считается скомпрометированным — его можно извлечь из памяти или статически. Поэтому секреты должны жить на сервере.\n\nОстальные варианты ложны: R8 не шифрует байткод и не делает декомпиляцию невозможной; не гарантирует защиту зашитых секретов; не имеет отношения к обнаружению или блокировке root — это отдельная (и обходимая) функциональность.",
+      "en": "R8 (which replaced ProGuard as the default shrinker/obfuscator in the Android Gradle Plugin) renames classes, methods and fields to short meaningless identifiers, removes unused code (tree shaking) and optimizes bytecode. This raises the cost of analysis and shrinks the APK, but it is NOT a security control: the code can still be decompiled (jadx, apktool) and strings and logic recovered.\n\nA key OWASP MASVS principle: obfuscation is defense in depth, not a security boundary. Any secret embedded in the client is considered compromised — it can be pulled from memory or recovered statically. Secrets must therefore live on the server.\n\nThe others are false: R8 does not encrypt bytecode or make decompilation impossible; it does not guarantee protection of hardcoded secrets; and it has nothing to do with detecting or blocking root, which is separate (and bypassable) functionality."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Shrink, obfuscate, and optimize your app (R8)",
+        "url": "https://developer.android.com/build/shrink-code"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Команда хочет полагаться на клиентское обнаружение root/tamper (например, проверку su, Play Integrity, проверку подписи) как на основную защиту критичной бизнес-логики. Какая оценка наиболее точна с точки зрения зрелой модели угроз?",
+      "en": "A team wants to rely on client-side root/tamper detection (e.g., su checks, Play Integrity, signature checks) as the primary defense for critical business logic. Which assessment is most accurate from a mature threat-modeling standpoint?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Обнаружение root/tamper — полезный слой защиты в глубину, но его можно обойти на скомпрометированном устройстве, поэтому критичные проверки безопасности должны выполняться на сервере",
+          "en": "Root/tamper detection is a useful defense-in-depth layer, but it is bypassable on a compromised device, so critical security checks must be enforced server-side"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Если использовать аппаратно подкреплённое Play Integrity API, обход полностью исключён, и серверная проверка не нужна",
+          "en": "Using the hardware-backed Play Integrity API makes bypass entirely impossible, and server-side enforcement is unnecessary"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Достаточно проверять наличие бинарника su — это надёжно определяет любой root",
+          "en": "Checking for the su binary is enough — it reliably detects any root"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Обнаружение tamper бесполезно и его никогда не стоит добавлять",
+          "en": "Tamper detection is useless and should never be added"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Правильный ответ — a. Любая проверка, выполняемая на устройстве пользователя, работает в среде, которую контролирует потенциальный злоумышленник. На рутованном устройстве с Frida/Magisk-модулями (например, обходы вроде Shamiko) проверки su, отладчика и подписи можно перехватить и подменить через хукинг. Поэтому root/tamper-детект — это слой защиты в глубину (увеличивает стоимость атаки, отсекает массовый автоматизированный абьюз), но не граница безопасности. Критичная авторизация и бизнес-правила должны проверяться на сервере.\n\nb неверно: Play Integrity (преемник SafetyNet Attestation) даёт более сильные, аппаратно подкреплённые сигналы, но это сигнал, который надо валидировать на сервере и связывать с nonce/запросом; считать его абсолютной защитой — ошибка, и он не заменяет серверную авторизацию. c неверно: проверка только su примитивна и легко скрывается (например, через сокрытие root). d неверно: детект имеет ценность как часть многоуровневой защиты, просто не должен быть единственным рубежом.",
+      "en": "The correct answer is a. Any check that runs on the user's device runs in an environment the potential attacker controls. On a rooted device with Frida/Magisk modules (e.g., bypasses like Shamiko), su, debugger and signature checks can be hooked and faked. So root/tamper detection is a defense-in-depth layer (it raises attack cost and deters mass automated abuse) but not a security boundary. Critical authorization and business rules must be enforced server-side.\n\nb is wrong: Play Integrity (the successor to SafetyNet Attestation) provides stronger, hardware-backed signals, but it is a signal that must be validated server-side and bound to a nonce/request; treating it as absolute protection is mistaken, and it does not replace server-side authorization. c is wrong: an su-only check is primitive and easily hidden (e.g., by root-hiding tools). d is wrong: detection has value as part of layered defense — it just must not be the only line."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Play Integrity API overview",
+        "url": "https://developer.android.com/google/play/integrity/overview"
+      }
+    ]
+  },
+  {
+    "id": "sec-app-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Вы внедряете certificate pinning на Android и хотите минимизировать риск самоблокировки (app self-DoS) при ротации сертификатов, сохранив защиту от MITM. Какой подход наиболее корректен?",
+      "en": "You are implementing certificate pinning on Android and want to minimize the risk of self-lockout (app self-DoS) during certificate rotation while keeping MITM protection. Which approach is most correct?"
+    },
+    "code": {
+      "lang": "xml",
+      "src": "<network-security-config>\n  <domain-config>\n    <domain includeSubdomains=\"true\">api.example.com</domain>\n    <pin-set expiration=\"2027-01-01\">\n      <!-- current leaf/intermediate SPKI hash (SHA-256, base64, 44 chars) -->\n      <pin digest=\"SHA-256\">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>\n      <!-- pre-provisioned backup key SPKI hash -->\n      <pin digest=\"SHA-256\">fwza0LRMXouZHRC8Ei+4PyuldPDcf3UKgO/04cDM1oE=</pin>\n    </pin-set>\n  </domain-config>\n</network-security-config>"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Пинить хеш SPKI и держать как минимум один backup-пин для заранее заготовленного ключа, плюс задавать разумный expiration и обновлять приложение заблаговременно",
+          "en": "Pin the SPKI hash and keep at least one backup pin for a pre-provisioned key, set a sensible expiration, and ship app updates ahead of rotation"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Пинить отпечаток (fingerprint) самого листового сертификата без backup-пина — так надёжнее всего",
+          "en": "Pin the fingerprint of the leaf certificate itself with no backup pin — that is the most reliable"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Отключить системные проверки доверия и доверять только своему пину",
+          "en": "Disable system trust checks and trust only your own pin"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Пинить корневой публичный CA, чтобы любой его сертификат проходил",
+          "en": "Pin the public root CA so that any certificate it issues passes"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Корректен вариант a. Пиннинг по хешу **SPKI** (Subject Public Key Info), а не по отпечатку всего сертификата, переживает плановое перевыпускание, если публичный ключ сохраняется. Обязателен хотя бы один **backup-пин** — отдельный заранее сгенерированный ключ, хранящийся офлайн; при компрометации или ротации основного вы переключаетесь на резервный без выпуска нового билда. `expiration` в `network-security-config` важен как предохранитель: после указанной даты пиннинг перестаёт применяться, что спасает от перманентной самоблокировки, если обновление не дошло до пользователей.\n\nВажно: пиннинг **дополняет** обычную проверку цепочки доверия, а не заменяет её — соединение валидно, только если цепочка проходит штатную проверку И содержит хотя бы один из закреплённых ключей.\n\nb неверно: пиннинг листового сертификата без backup гарантированно ломает приложение при ротации. c неверно: пиннинг не отменяет проверку цепочки доверия — он её дополняет; отключать системное доверие нельзя. d неверно: пиннинг публичного корневого CA почти не даёт защиты от MITM, ведь этот CA выпускает сертификаты и для других, включая потенциального злоумышленника.",
+      "en": "Option a is correct. Pinning the **SPKI** (Subject Public Key Info) hash rather than the whole-certificate fingerprint survives routine reissuance as long as the public key is retained. At least one **backup pin** is mandatory — a separate pre-generated key kept offline; on compromise or rotation of the primary you switch to the backup without shipping a new build. The `expiration` in `network-security-config` is a vital safety valve: after that date pinning stops being enforced, saving you from permanent self-lockout if an update never reaches users.\n\nImportantly, pinning **supplements** normal chain-of-trust validation rather than replacing it — a connection is valid only if the chain passes standard validation AND contains at least one of the pinned keys.\n\nb is wrong: pinning the leaf certificate with no backup is guaranteed to break the app on rotation. c is wrong: pinning does not replace chain-of-trust validation — it augments it; you must not disable system trust. d is wrong: pinning a public root CA gives almost no MITM protection, since that CA also issues certificates to others, including a potential attacker."
+    },
+    "refs": [
+      {
+        "title": "Network security configuration",
+        "url": "https://developer.android.com/privacy-and-security/security-config"
+      }
+    ]
+  }
+]

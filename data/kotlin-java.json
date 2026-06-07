@@ -1,0 +1,890 @@
+[
+  {
+    "id": "kt-conc-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Что необходимо, чтобы вызвать suspend-функцию в Kotlin?",
+      "en": "What is required in order to call a suspend function in Kotlin?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Её можно вызвать из любого обычного метода, никаких ограничений нет",
+          "en": "It can be called from any regular method without any restrictions"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Её можно вызвать только из другой suspend-функции или из корутины (например, через launch/async)",
+          "en": "It can be called only from another suspend function or from a coroutine (e.g. via launch/async)"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Нужно обязательно обернуть вызов в новый Thread",
+          "en": "The call must be wrapped in a new Thread"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Достаточно пометить вызывающий класс аннотацией @Suspend",
+          "en": "It is enough to annotate the calling class with @Suspend"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Ключевое слово `suspend` означает, что функция может приостановить выполнение без блокировки потока. Компилятор реализует это через continuation-passing style (CPS): suspend-функции передаётся скрытый параметр `Continuation`. Поэтому вызвать её можно только там, где такой контекст существует — внутри другой suspend-функции или внутри корутины, запущенной билдером (`launch`, `async`, `runBlocking`, `withContext`). Вариант (a) неверен: из обычного метода компилятор просто не пропустит вызов. (c) неверен — корутины как раз позволяют избежать создания потоков; suspend не равно «новый поток». (d) — аннотации `@Suspend` не существует; модификатор пишется в сигнатуре функции.",
+      "en": "The `suspend` modifier means the function can pause execution without blocking the thread. The compiler implements this via continuation-passing style (CPS): the function receives a hidden `Continuation` parameter. Therefore it can only be called where such a context exists — inside another suspend function or inside a coroutine started by a builder (`launch`, `async`, `runBlocking`, `withContext`). Option (a) is wrong: the compiler rejects the call from a plain method. (c) is wrong — coroutines exist precisely to avoid spawning threads; suspend does not mean 'new thread'. (d) — there is no `@Suspend` annotation; the modifier goes in the function signature."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Coroutines basics",
+        "url": "https://kotlinlang.org/docs/coroutines-basics.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-conc-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "В чём основное различие между `Dispatchers.IO` и `Dispatchers.Default`?",
+      "en": "What is the main difference between `Dispatchers.IO` and `Dispatchers.Default`?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`IO` оптимизирован для блокирующих операций ввода-вывода (сеть, диск), `Default` — для CPU-интенсивных вычислений",
+          "en": "`IO` is optimized for blocking I/O (network, disk); `Default` is for CPU-intensive work"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`IO` всегда выполняется в главном потоке, а `Default` — в фоновом",
+          "en": "`IO` always runs on the main thread, while `Default` runs in the background"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Это полные синонимы, разницы в поведении нет",
+          "en": "They are exact synonyms with no behavioral difference"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`Default` использует один поток, а `IO` — неограниченное число новых потоков на каждый вызов",
+          "en": "`Default` uses a single thread, while `IO` spawns an unlimited number of new threads per call"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`Dispatchers.Default` рассчитан на CPU-bound задачи: его пул по умолчанию равен числу ядер процессора (минимум 2). `Dispatchers.IO` предназначен для блокирующего ввода-вывода: его лимит выше (по умолчанию минимум 64 потока), потому что такие операции в основном простаивают в ожидании. Важная деталь: оба диспетчера разделяют один и тот же базовый пул потоков, а `IO` — это «view» с собственным лимитом параллелизма. (b) неверно — ни один из них не привязан к Main; для UI есть `Dispatchers.Main`. (c) неверно — лимиты параллелизма и назначение различаются. (d) неверно — `IO` не создаёт неограниченно потоки на каждый вызов; есть конфигурируемый верхний предел, и потоки переиспользуются.",
+      "en": "`Dispatchers.Default` targets CPU-bound work: its default pool size equals the number of CPU cores (minimum 2). `Dispatchers.IO` is for blocking I/O: its limit is higher (default minimum 64 threads) because such operations mostly sit idle waiting. Key nuance: both dispatchers share the same underlying thread pool, and `IO` is a 'view' with its own parallelism limit. (b) is wrong — neither is bound to Main; for UI use `Dispatchers.Main`. (c) is wrong — parallelism limits and intent differ. (d) is wrong — `IO` does not spawn unlimited threads per call; there is a configurable upper bound and threads are reused."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Coroutine context and dispatchers",
+        "url": "https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-conc-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Чем `SupervisorJob` отличается от обычного `Job` при возникновении исключения в дочерней корутине?",
+      "en": "How does `SupervisorJob` differ from a regular `Job` when an exception occurs in a child coroutine?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "При `SupervisorJob` сбой одного потомка не отменяет других потомков и сам scope; при обычном `Job` сбой отменяет родителя и всех его потомков",
+          "en": "With `SupervisorJob`, the failure of one child does not cancel the other children or the scope itself; with a regular `Job`, a failure cancels the parent and all its children"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`SupervisorJob` полностью подавляет все исключения, поэтому их не нужно обрабатывать",
+          "en": "`SupervisorJob` fully swallows all exceptions, so there is no need to handle them"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`SupervisorJob` запускает дочерние корутины в отдельных потоках, а обычный `Job` — в одном",
+          "en": "`SupervisorJob` runs child coroutines on separate threads, while a regular `Job` uses one"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Различий в распространении отмены нет, отличается только имя в логах",
+          "en": "There is no difference in cancellation propagation; only the name in logs differs"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "В обычной иерархии отмена и провал распространяются в обе стороны: исключение в потомке отменяет родителя, а отмена родителя отменяет всех потомков. `SupervisorJob` (и `supervisorScope`) меняет направление распространения сбоя: провал одного потомка не «течёт вверх» и не отменяет соседних потомков. (b) неверно — исключение не подавляется: непойманное всё равно всплывёт и будет передано в `CoroutineExceptionHandler` (для `launch`) или брошено при `await` (для `async`). (c) неверно — выбор потоков определяет `Dispatcher`, а не тип Job. (d) неверно — поведение отмены принципиально иное. Типичный кейс: `viewModelScope` с независимыми запросами, где падение одного не должно ронять остальные.",
+      "en": "In a normal hierarchy, cancellation and failure propagate both ways: a child's exception cancels the parent, and cancelling the parent cancels all children. `SupervisorJob` (and `supervisorScope`) reverses failure propagation: one child's failure does not flow upward nor cancel sibling children. (b) is wrong — the exception is not swallowed: an uncaught one still surfaces and is delivered to the `CoroutineExceptionHandler` (for `launch`) or thrown on `await` (for `async`). (c) is wrong — thread selection is the `Dispatcher`'s job, not the Job type's. (d) is wrong — cancellation behavior is fundamentally different. Typical use: `viewModelScope` with independent requests where one failure must not bring down the others."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)\nscope.launch {            // child A\n    throw RuntimeException(\"boom\") // does NOT cancel B\n}\nscope.launch {            // child B keeps running\n    delay(100)\n    println(\"B survived\")\n}"
+    },
+    "refs": [
+      {
+        "title": "Coroutine exceptions handling",
+        "url": "https://kotlinlang.org/docs/exception-handling.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-conc-4",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Корутина в цикле выполняет тяжёлые вычисления без вызова suspend-функций. Что произойдёт при попытке её отменить и как это исправить?",
+      "en": "A coroutine runs a heavy computation loop without calling any suspend functions. What happens when you try to cancel it, and how do you fix it?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Отмена не сработает мгновенно: отмена кооперативна, нужно периодически проверять `isActive`/`ensureActive()` или вызывать `yield()`",
+          "en": "Cancellation will not take effect immediately: cancellation is cooperative, so you must periodically check `isActive`/`ensureActive()` or call `yield()`"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Корутина будет немедленно убита, как поток через `Thread.stop()`",
+          "en": "The coroutine is killed instantly, like a thread via `Thread.stop()`"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Отмена выбросит `OutOfMemoryError` в вычисляющем коде",
+          "en": "Cancellation throws an `OutOfMemoryError` inside the computing code"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Достаточно вызвать `cancel()` — любой код прерывается автоматически, проверки не нужны",
+          "en": "Calling `cancel()` is enough — any code is interrupted automatically, no checks needed"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Отмена корутин кооперативна: `cancel()` лишь переводит `Job` в состояние «cancelling» и выставляет флаг. Реально прерывание происходит только на точках приостановки — все suspend-функции из `kotlinx.coroutines` (`delay`, `yield`, `withContext` и т.д.) проверяют отмену и бросают `CancellationException`. Если код только считает в цикле и не вызывает suspend-функций, точек проверки нет, и корутина продолжит работать до конца. Решение — самому сделать код кооперативным: периодически вызывать `ensureActive()`, проверять `isActive`, либо вставить `yield()`. (b) неверно — насильственного убийства потока нет, это небезопасно и не поддерживается. (c) неверно — отмена не вызывает `OutOfMemoryError`. (d) неверно — `cancel()` не прерывает «любой» код автоматически.",
+      "en": "Coroutine cancellation is cooperative: `cancel()` only moves the `Job` to the 'cancelling' state and sets a flag. Actual interruption happens at suspension points — every suspend function in `kotlinx.coroutines` (`delay`, `yield`, `withContext`, etc.) checks for cancellation and throws `CancellationException`. If the code only computes in a loop without calling suspend functions, there are no check points, so the coroutine runs to completion. The fix is to make the code cooperative yourself: periodically call `ensureActive()`, check `isActive`, or insert `yield()`. (b) is wrong — there is no forced thread kill; that is unsafe and unsupported. (c) is wrong — cancellation does not throw `OutOfMemoryError`. (d) is wrong — `cancel()` does not auto-interrupt arbitrary code."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val job = launch(Dispatchers.Default) {\n    var i = 0\n    while (i < 1_000_000) {\n        ensureActive()        // cooperative cancellation check\n        heavyCompute(i++)\n    }\n}\ndelay(50)\njob.cancelAndJoin()           // now actually stops"
+    },
+    "refs": [
+      {
+        "title": "Cancellation and timeouts",
+        "url": "https://kotlinlang.org/docs/cancellation-and-timeouts.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-conc-5",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Какое утверждение про `Flow` (холодный поток), `StateFlow` и `SharedFlow` верно?",
+      "en": "Which statement about `Flow` (cold stream), `StateFlow`, and `SharedFlow` is correct?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Обычный `Flow` холодный (код запускается заново для каждого коллектора), а `StateFlow`/`SharedFlow` — горячие и разделяются между коллекторами",
+          "en": "A plain `Flow` is cold (its code re-runs for each collector), while `StateFlow`/`SharedFlow` are hot and shared among collectors"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Все три типа холодные и перезапускаются для каждого подписчика",
+          "en": "All three are cold and re-run for each subscriber"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`StateFlow` можно собирать только один раз, после чего он завершается",
+          "en": "`StateFlow` can be collected only once, after which it completes"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`SharedFlow` всегда хранит ровно одно последнее значение, как `StateFlow`",
+          "en": "`SharedFlow` always keeps exactly one latest value, like `StateFlow`"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Обычный `Flow` холодный: тело билдера `flow { }` выполняется заново при каждом `collect`, и без коллекторов ничего не происходит. `StateFlow` и `SharedFlow` — горячие: они существуют независимо от подписчиков и мультикастят значения всем коллекторам. `StateFlow` всегда хранит ровно одно текущее значение (conflated, `replay = 1`, начальное значение обязательно) и не эмитит подряд равные значения (сравнение через `equals`). `SharedFlow` гибче: `replay` настраивается (может быть 0), есть `extraBufferCapacity` и стратегия `onBufferOverflow`. (b) неверно — два из трёх горячие. (c) неверно — `StateFlow` бесконечен и никогда не завершается сам. (d) неверно — поведение «одно значение» — это про `StateFlow`, а у `SharedFlow` `replay` настраивается.",
+      "en": "A plain `Flow` is cold: the `flow { }` builder body runs again on every `collect`, and nothing happens without collectors. `StateFlow` and `SharedFlow` are hot: they exist independently of subscribers and multicast emissions to all collectors. `StateFlow` always holds exactly one current value (conflated, `replay = 1`, an initial value is mandatory) and does not emit consecutive equal values (compared via `equals`). `SharedFlow` is more flexible: configurable `replay` (can be 0), `extraBufferCapacity`, and an `onBufferOverflow` strategy. (b) is wrong — two of the three are hot. (c) is wrong — `StateFlow` is infinite and never completes on its own. (d) is wrong — the 'single value' behavior is `StateFlow`'s; `SharedFlow`'s `replay` is configurable."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "StateFlow and SharedFlow (Android)",
+        "url": "https://developer.android.com/kotlin/flow/stateflow-and-sharedflow"
+      }
+    ]
+  },
+  {
+    "id": "kt-conc-6",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Какие утверждения о `viewModelScope` в Android верны? (выберите все подходящие)",
+      "en": "Which statements about `viewModelScope` in Android are correct? (select all that apply)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Он автоматически отменяется при вызове `ViewModel.onCleared()`, то есть когда ViewModel уничтожается",
+          "en": "It is cancelled automatically when `ViewModel.onCleared()` is called, i.e. when the ViewModel is destroyed"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "По умолчанию он использует `Dispatchers.Main.immediate`",
+          "en": "By default it uses `Dispatchers.Main.immediate`"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Его корутины продолжают работать после уничтожения ViewModel, пока не завершатся сами",
+          "en": "Its coroutines keep running after the ViewModel is destroyed until they finish on their own"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Внутри он построен на `SupervisorJob`, поэтому сбой одной корутины не отменяет остальные",
+          "en": "Internally it is built on a `SupervisorJob`, so one coroutine's failure does not cancel the others"
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": {
+      "ru": "`viewModelScope` — расширение из `androidx.lifecycle:lifecycle-viewmodel-ktx`, привязанное к жизненному циклу `ViewModel`. Его контекст — `SupervisorJob() + Dispatchers.Main.immediate`. Отсюда: (a) верно — scope отменяется автоматически в `onCleared()`, что предотвращает утечки; (b) верно — диспетчер по умолчанию `Main.immediate`, поэтому код, уже находящийся в Main, выполняется без лишнего планирования; (d) верно — `SupervisorJob` изолирует сбои дочерних корутин друг от друга. (c) неверно — это прямое следствие отмены в (a): при уничтожении ViewModel все корутины scope отменяются (получают `CancellationException`), а не продолжают работать. Именно ради этого и используют `viewModelScope` вместо «голого» `GlobalScope`.",
+      "en": "`viewModelScope` is an extension from `androidx.lifecycle:lifecycle-viewmodel-ktx`, tied to the `ViewModel` lifecycle. Its context is `SupervisorJob() + Dispatchers.Main.immediate`. Hence: (a) is correct — the scope is cancelled automatically in `onCleared()`, preventing leaks; (b) is correct — the default dispatcher is `Main.immediate`, so code already on Main runs without extra scheduling; (d) is correct — the `SupervisorJob` isolates child failures from each other. (c) is wrong — it directly contradicts (a): when the ViewModel is destroyed, all scope coroutines are cancelled (they receive `CancellationException`) rather than continuing. That is precisely why `viewModelScope` is preferred over a bare `GlobalScope`."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Use Kotlin coroutines with lifecycle-aware components",
+        "url": "https://developer.android.com/topic/libraries/architecture/coroutines"
+      }
+    ]
+  },
+  {
+    "id": "kt-conc-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Внутри `coroutineScope { }` запускаются две корутины через `launch`. Одна из них бросает `IllegalStateException`. Что произойдёт и как сюда вписывается `CoroutineExceptionHandler`?",
+      "en": "Inside `coroutineScope { }` two coroutines are started with `launch`. One of them throws `IllegalStateException`. What happens, and how does `CoroutineExceptionHandler` fit in?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Исключение отменит сестринскую корутину и весь `coroutineScope`, и будет проброшено из `coroutineScope`; `CoroutineExceptionHandler`, установленный на вложенном `launch`, проигнорируется",
+          "en": "The exception cancels the sibling coroutine and the entire `coroutineScope`, and is rethrown from `coroutineScope`; a `CoroutineExceptionHandler` installed on the nested `launch` is ignored"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`CoroutineExceptionHandler`, установленный на внутреннем `launch`, перехватит исключение и не даст отменить scope",
+          "en": "A `CoroutineExceptionHandler` installed on the inner `launch` catches the exception and prevents the scope from being cancelled"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Исключение будет молча проглочено, выполнение продолжится как ни в чём не бывало",
+          "en": "The exception is silently swallowed and execution continues as if nothing happened"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Сестринская корутина продолжит работу, потому что `coroutineScope` изолирует сбои, как `supervisorScope`",
+          "en": "The sibling coroutine keeps running because `coroutineScope` isolates failures like `supervisorScope`"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`coroutineScope` создаёт обычный (не супервизорный) `Job`. Непойманное исключение в одном дочернем `launch` отменяет родительский scope, а значит и сестринские корутины, после чего пробрасывается наружу из самого `coroutineScope` (его можно поймать обычным `try/catch` вокруг вызова). Ключевой нюанс: `CoroutineExceptionHandler` срабатывает только в «корневой» корутине области — он действует, лишь будучи установленным на саму область/корневую корутину, но НЕ на вложенный `launch`. На дочернем `launch` он игнорируется, потому что исключение всё равно делегируется родителю. Поэтому (b) неверно. (c) неверно — исключение не проглатывается. (d) неверно — изоляцию сбоев даёт `supervisorScope`/`SupervisorJob`, а не `coroutineScope`.",
+      "en": "`coroutineScope` creates a regular (non-supervisor) `Job`. An uncaught exception in one child `launch` cancels the parent scope, hence the sibling coroutines, and is then rethrown out of the `coroutineScope` itself (you can catch it with an ordinary `try/catch` around the call). Key nuance: a `CoroutineExceptionHandler` only fires in a scope's root coroutine — it takes effect only when installed on the scope itself or its root coroutine, NOT on a nested `launch`. On a child `launch` it is ignored because the exception is delegated to the parent regardless. So (b) is wrong. (c) is wrong — the exception is not swallowed. (d) is wrong — failure isolation comes from `supervisorScope`/`SupervisorJob`, not `coroutineScope`."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "try {\n    coroutineScope {\n        launch { throw IllegalStateException(\"boom\") } // cancels scope\n        launch { delay(1000); println(\"never prints\") } // gets cancelled\n    }\n} catch (e: IllegalStateException) {\n    println(\"caught: ${e.message}\") // exception propagates out of coroutineScope\n}"
+    },
+    "refs": [
+      {
+        "title": "Coroutine exceptions handling",
+        "url": "https://kotlinlang.org/docs/exception-handling.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-conc-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Быстрый продюсер эмитит значения чаще, чем медленный коллектор успевает их обрабатывать. Какой оператор сохранит только самое свежее значение, отбрасывая промежуточные, и в чём его отличие от `buffer()` и `collectLatest`?",
+      "en": "A fast producer emits values faster than a slow collector can process them. Which operator keeps only the latest value, dropping intermediate ones, and how does it differ from `buffer()` and `collectLatest`?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`conflate()` — отбрасывает промежуточные значения и оставляет последнее; `buffer()` копит значения в буфере, а `collectLatest` отменяет незавершённую обработку предыдущего значения при появлении нового",
+          "en": "`conflate()` — drops intermediate values and keeps the latest; `buffer()` accumulates values in a buffer, while `collectLatest` cancels the in-flight processing of the previous value when a new one arrives"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`buffer()` — он единственный отбрасывает значения; `conflate()` лишь меняет диспетчер",
+          "en": "`buffer()` — it is the only one that drops values; `conflate()` just changes the dispatcher"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`debounce()` — он гарантированно доставит каждое значение без потерь",
+          "en": "`debounce()` — it guarantees delivery of every value without loss"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Любой из них блокирует продюсера до завершения коллектора; разницы в семантике нет",
+          "en": "Any of them blocks the producer until the collector finishes; there is no semantic difference"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`conflate()` решает задачу backpressure через объединение (conflation): пока коллектор занят, новые эмиссии перезаписывают необработанное значение, поэтому до коллектора доходит только последнее, а промежуточные теряются — это эквивалент `buffer(Channel.CONFLATED)` / `onBufferOverflow = DROP_OLDEST`. `buffer()` наоборот, копит элементы в буфере и запускает продюсера и коллектор конкурентно, ничего не отбрасывая (пока буфер не переполнен). `collectLatest` доставляет каждое новое значение, но отменяет блок обработки предыдущего, если оно ещё не завершилось — полезно, когда важна только реакция на свежие данные. (b) неверно — отбрасывает именно `conflate`, а `buffer` копит. (c) неверно — `debounce` пропускает значения по времени и не гарантирует доставку всех. (d) неверно — `conflate`/`buffer` как раз убирают блокировку продюсера, делая стадии конкурентными.",
+      "en": "`conflate()` solves backpressure via conflation: while the collector is busy, new emissions overwrite the unprocessed value, so only the latest reaches the collector and intermediates are lost — equivalent to `buffer(Channel.CONFLATED)` / `onBufferOverflow = DROP_OLDEST`. `buffer()`, in contrast, accumulates elements in a buffer and runs producer and collector concurrently without dropping anything (until the buffer overflows). `collectLatest` delivers every new value but cancels the previous value's processing block if it has not finished yet — useful when only the reaction to the freshest data matters. (b) is wrong — `conflate` drops, `buffer` accumulates. (c) is wrong — `debounce` filters by time and does not guarantee delivering all values. (d) is wrong — `conflate`/`buffer` actually remove producer blocking by making the stages concurrent."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "flow {\n    for (i in 1..100) { emit(i); delay(10) }   // fast producer\n}.conflate()                                    // keep only the latest\n .collect { value ->\n     delay(100)                                 // slow collector\n     println(value)                             // prints a sparse subset, last is 100\n }"
+    },
+    "refs": [
+      {
+        "title": "Asynchronous Flow — Buffering",
+        "url": "https://kotlinlang.org/docs/flow.html#buffering"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Чем отличается объявление через `val` от `var` в Kotlin?",
+      "en": "What is the difference between declaring with `val` and `var` in Kotlin?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`val` запрещает повторное присваивание ссылки, а `var` разрешает",
+          "en": "`val` forbids reassigning the reference, while `var` allows it"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`val` делает объект полностью неизменяемым (immutable), включая его внутреннее состояние",
+          "en": "`val` makes the object fully immutable, including its internal state"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`val` создаёт переменную времени компиляции, а `var` — времени выполнения",
+          "en": "`val` creates a compile-time variable, `var` a runtime variable"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Между ними нет разницы, `val` — это просто синтаксический сахар над `var`",
+          "en": "There is no difference; `val` is just syntactic sugar over `var`"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`val` (от *value*) означает read-only ссылку: после инициализации её нельзя переприсвоить. `var` (от *variable*) допускает переприсваивание. Важно: `val` гарантирует неизменность только самой **ссылки**, а не объекта. Например, `val list = mutableListOf(1); list.add(2)` совершенно легально — меняется содержимое, а не ссылка. Поэтому вариант (b) неверен: для настоящей иммутабельности нужен и иммутабельный тип (например, `List` вместо `MutableList`). Вариант (c) путает `val` с `const val` — последний действительно вычисляется на этапе компиляции, но это отдельная конструкция (только для top-level/`companion`-свойств примитивных типов и `String`). Под капотом свойство `val` обычно компилируется в поле с геттером без сеттера, а локальная `val`-переменная — в `final`-локальную.",
+      "en": "`val` (value) declares a read-only reference: once initialized it cannot be reassigned. `var` (variable) permits reassignment. Crucially, `val` only freezes the **reference**, not the referenced object's state. For instance `val list = mutableListOf(1); list.add(2)` is perfectly legal — the contents change, the binding does not. So (b) is wrong: true immutability also requires an immutable type (e.g. `List` instead of `MutableList`). (c) confuses `val` with `const val`; the latter genuinely is a compile-time constant but is a distinct construct (only for top-level/`companion` properties of primitive types and `String`). Under the hood a `val` property typically compiles to a field with a getter and no setter, and a local `val` to a `final` local."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val list = mutableListOf(1, 2)\nlist.add(3)        // OK: mutating the object\n// list = mutableListOf() // ERROR: val cannot be reassigned\n\nvar count = 0\ncount = 5          // OK: var can be reassigned"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Properties",
+        "url": "https://kotlinlang.org/docs/properties.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Что выведет данный код, использующий оператор безопасного вызова и Elvis?",
+      "en": "What does this code print, given the safe-call and Elvis operators?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`0`",
+          "en": "`0`"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`-1`",
+          "en": "`-1`"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`null`",
+          "en": "`null`"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Будет выброшено `NullPointerException`",
+          "en": "A `NullPointerException` is thrown"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Переменная `name` имеет тип `String?` и равна `null`. Оператор безопасного вызова `?.` при `null`-получателе **не вызывает** `length`, а немедленно возвращает `null` для всего выражения `name?.length`. Затем Elvis-оператор `?:` подставляет правый операнд, если левый равен `null`, то есть результат равен `-1`. Поэтому (b) верен. NPE (d) не возникает именно потому, что `?.` короткозамыкается на `null` — в этом и состоит главная идея null-safety Kotlin. Вариант (c) был бы верен, если бы выражение было просто `name?.length` без Elvis, но Elvis перехватывает `null`. Вариант (a) (`0`) — типичное заблуждение: `length` для `null` не вычисляется, поэтому 0 не получается; значение `length == 0` дала бы непустая ссылка на пустую строку (`\"\"`), а не `null`.",
+      "en": "`name` has type `String?` and is `null`. The safe-call operator `?.` does **not** invoke `length` on a null receiver; it short-circuits and makes the whole `name?.length` expression `null`. The Elvis operator `?:` then substitutes its right-hand operand when the left side is `null`, yielding `-1`. Hence (b). No NPE (d) occurs precisely because `?.` short-circuits on null — that is the essence of Kotlin null-safety. (c) would be correct if the expression were just `name?.length` without Elvis, but Elvis intercepts the null. (a) `0` is a common misconception: `length` is never evaluated on null, so you don't get 0; only a non-null reference to an empty string (`\"\"`) would have `length == 0`."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val name: String? = null\nval len = name?.length ?: -1\nprintln(len)"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Null safety",
+        "url": "https://kotlinlang.org/docs/null-safety.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Что автоматически генерирует компилятор для `data class` и какое поведение при этом важно учитывать?",
+      "en": "What does the compiler auto-generate for a `data class`, and what behavioral nuance must be kept in mind?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`equals`/`hashCode`/`toString`/`copy`/`componentN` — но только по свойствам из первичного конструктора",
+          "en": "`equals`/`hashCode`/`toString`/`copy`/`componentN` — but only over properties in the primary constructor"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`equals`/`hashCode`/`toString` по всем свойствам класса, включая объявленные в теле",
+          "en": "`equals`/`hashCode`/`toString` over all class properties, including those in the body"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Только `toString` и `copy`; `equals`/`hashCode` нужно писать вручную",
+          "en": "Only `toString` and `copy`; `equals`/`hashCode` must be written manually"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`equals`/`hashCode` с глубоким сравнением вложенных коллекций по элементам через `deepEquals`",
+          "en": "`equals`/`hashCode` with deep, element-wise comparison of nested collections via `deepEquals`"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Для `data class` компилятор генерирует `equals()`, `hashCode()`, `toString()`, `copy()` и `componentN()`-функции, но учитывает **только свойства, объявленные в первичном конструкторе**. Это ключевой подвох (вариант b неверен): свойство, объявленное в теле класса, в `equals`/`hashCode`/`toString` не попадёт. Поэтому (a) верен. Вариант (d) неверен: для свойств-массивов сгенерированный `equals` использует `equals` самого массива, то есть сравнение по ссылке, а не структурное по содержимому (для содержимого нужен `contentEquals`/`contentDeepEquals`); метода `deepEquals` в стандартном контракте нет. Если сгенерированный `equals` не устраивает — его можно переопределить вручную, тогда компилятор использует вашу версию. Помните: изменяемые `var`-свойства в `data class` ломают контракт `hashCode`, если объект используется как ключ в `HashMap`.",
+      "en": "For a `data class` the compiler generates `equals()`, `hashCode()`, `toString()`, `copy()` and `componentN()` functions, but considers **only properties declared in the primary constructor**. This is the key gotcha (so b is wrong): a property declared in the class body is excluded from `equals`/`hashCode`/`toString`. Hence (a). (d) is wrong: for array properties the generated `equals` uses the array's own `equals`, i.e. a reference comparison, not a structural comparison by content (for content you'd need `contentEquals`/`contentDeepEquals`); there is no `deepEquals` in the standard contract. You may override the generated `equals` manually and the compiler will respect it. Beware: mutable `var` properties in a `data class` break the `hashCode` contract if the instance is used as a `HashMap` key."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "data class User(val id: Int, val name: String) {\n    var lastSeen: Long = 0   // NOT part of equals/hashCode/toString\n}\n\nval a = User(1, \"Ann\").apply { lastSeen = 100 }\nval b = User(1, \"Ann\").apply { lastSeen = 999 }\nprintln(a == b)   // true — lastSeen is ignored"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Data classes",
+        "url": "https://kotlinlang.org/docs/data-classes.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-4",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "В чём принципиальная разница между обработкой коллекции через цепочку `map { }.filter { }` на `List` и на `Sequence`?",
+      "en": "What is the fundamental difference between processing a chain of `map { }.filter { }` on a `List` versus on a `Sequence`?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`List` обрабатывается «по горизонтали» (каждый шаг создаёт промежуточный список), `Sequence` — лениво и «по вертикали», без промежуточных коллекций",
+          "en": "`List` is processed 'horizontally' (each step creates an intermediate list); `Sequence` is lazy and 'vertical', with no intermediate collections"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`Sequence` всегда быстрее `List` на любых данных за счёт многопоточности",
+          "en": "`Sequence` is always faster than `List` on any data thanks to multithreading"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Разницы в производительности нет, отличается только синтаксис вызова",
+          "en": "There is no performance difference; only the call syntax differs"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`Sequence` сразу материализует результат, а `List` откладывает вычисления до терминальной операции",
+          "en": "`Sequence` materializes the result immediately, while `List` defers computation until a terminal operation"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Операции над `List` (`Iterable`) **энергичны (eager)**: каждый шаг полностью обрабатывает коллекцию и создаёт новый промежуточный список. Цепочка `list.map{}.filter{}` сначала строит весь смапленный список, затем весь отфильтрованный. `Sequence` обрабатывается **лениво**: элементы проходят всю цепочку по одному, промежуточные коллекции не создаются, а вычисления запускаются только терминальной операцией (`toList`, `first`, `sum` и т. п.). Это и означает «вертикальную» обработку. Поэтому (a) верен. Вариант (d) описывает всё наоборот — это `Sequence`, а не `List`, откладывает вычисления. (b) неверен: `Sequence` сама по себе однопоточна и на маленьких коллекциях часто **медленнее** из-за оверхеда итераторов; выигрыш проявляется на больших данных, при коротких замыканиях (`first`, `take`) и длинных цепочках. (c) игнорирует ленивость.",
+      "en": "Operations on a `List` (`Iterable`) are **eager**: each step fully processes the collection and produces a new intermediate list. The chain `list.map{}.filter{}` first builds the entire mapped list, then the entire filtered list. A `Sequence` is processed **lazily**: each element flows through the whole chain one at a time, no intermediate collections are created, and computation runs only on a terminal operation (`toList`, `first`, `sum`, etc.). That is the 'vertical' processing, so (a) is correct. (d) has it backwards — it's the `Sequence`, not the `List`, that defers. (b) is wrong: sequences are single-threaded by themselves and often **slower** on small data due to iterator overhead; the win appears on large data, with short-circuiting (`first`, `take`) and long chains. (c) ignores laziness entirely."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val list = listOf(1, 2, 3, 4)\n// Eager: builds [2,4,6,8] then [4,6,8]\nlist.map { it * 2 }.filter { it > 2 }\n\n// Lazy: each element flows through; nothing runs until toList()\nlist.asSequence()\n    .map { it * 2 }\n    .filter { it > 2 }\n    .toList()"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Sequences",
+        "url": "https://kotlinlang.org/docs/sequences.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-5",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Чем отличаются операторы `==` и `===` в Kotlin?",
+      "en": "How do the `==` and `===` operators differ in Kotlin?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`==` проверяет структурное равенство (через `equals`), `===` — ссылочную идентичность (тот же объект в памяти)",
+          "en": "`==` checks structural equality (via `equals`); `===` checks referential identity (same object in memory)"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`==` сравнивает ссылки, а `===` вызывает `equals` — как `==` и `equals` в Java",
+          "en": "`==` compares references, while `===` calls `equals` — like `==` and `equals` in Java"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Они полностью эквивалентны, `===` — устаревший синоним `==`",
+          "en": "They are fully equivalent; `===` is a deprecated synonym of `==`"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`==` работает только с примитивами, `===` — только со ссылочными типами",
+          "en": "`==` works only with primitives, `===` only with reference types"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "В Kotlin `==` — это **структурное равенство**: `a == b` транслируется в `a?.equals(b) ?: (b === null)`, то есть безопасно по `null` и вызывает `equals()`. `===` — **референциальное (ссылочное) равенство**: проверяет, указывают ли обе ссылки на один и тот же объект в куче. Поэтому (a) верен, а (b) перепутан местами (это, по сути, Java-семантика `==` для объектов, которой в Kotlin для объектов как раз нет). Тонкость: для боксированных `Integer` из кэша (`-128..127`) `===` может вернуть `true` из-за переиспользования боксированных объектов, а вне диапазона — `false`; именно поэтому для чисел всегда используют `==`. Для непримитивных значений сравнивают `==`, а `===` оставляют для проверки идентичности. (c) и (d) фактически неверны.",
+      "en": "In Kotlin `==` is **structural equality**: `a == b` compiles to `a?.equals(b) ?: (b === null)`, so it is null-safe and calls `equals()`. `===` is **referential equality**: it tests whether both references point to the same heap object. Hence (a). (b) swaps them (that is essentially Java's `==` object semantics, which Kotlin deliberately does not use for objects). A subtlety: for boxed integers in the cache range (`-128..127`), `===` may return `true` due to reused boxed objects, but `false` outside that range — which is exactly why you always use `==` for numbers. For object values you compare with `==` and reserve `===` for identity checks. (c) and (d) are simply false."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val a: Int = 1000\nval b: Int = 1000\nprintln(a == b)   // true  (structural)\n\nval x: Int? = 1000\nval y: Int? = 1000\nprintln(x == y)   // true  (equals)\nprintln(x === y)  // false (different boxed objects, out of cache range)"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Equality",
+        "url": "https://kotlinlang.org/docs/equality.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-6",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Что из перечисленного верно про модификатор `inline` для функций высшего порядка в Kotlin? (выберите все верные)",
+      "en": "Which of the following are true about the `inline` modifier on higher-order functions in Kotlin? (select all that apply)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Тело inline-функции и переданные лямбды встраиваются в место вызова, устраняя создание объектов `Function`",
+          "en": "The body of the inline function and the passed lambdas are substituted at the call site, eliminating `Function` object allocations"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Внутри inline-лямбды допустим нелокальный `return`, выходящий из вызывающей функции",
+          "en": "A non-local `return` (returning from the enclosing function) is allowed inside an inline lambda"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`noinline` помечает лямбда-параметр, который НЕ нужно встраивать (например, чтобы сохранить её в переменную)",
+          "en": "`noinline` marks a lambda parameter that should NOT be inlined (e.g. to store it in a variable)"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`inline` всегда уменьшает итоговый размер байт-кода, поэтому им стоит помечать любые функции",
+          "en": "`inline` always reduces the resulting bytecode size, so every function should be marked with it"
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": {
+      "ru": "(a) верно — главная цель `inline`: устранить аллокацию объектов `Function`/замыканий для лямбд, встроив их код прямо в место вызова; это особенно ценно в горячих циклах и для `reified`-дженериков. (b) верно — именно благодаря встраиванию в inline-лямбдах разрешён нелокальный `return`, который завершает охватывающую функцию (в обычных лямбдах нужен `return@label`). (c) верно — `noinline` исключает конкретный параметр из встраивания, что необходимо, если лямбду надо передать дальше как объект или сохранить. (d) **неверно**: встраивание копирует тело в каждое место вызова, поэтому байт-код обычно **растёт**; помечать `inline` стоит в основном функции с лямбда-параметрами или с `reified`. Связанный модификатор `crossinline` запрещает нелокальный `return`, когда лямбда вызывается из другого контекста выполнения.",
+      "en": "(a) is correct — the main purpose of `inline` is to avoid allocating `Function`/closure objects for lambdas by substituting their code at the call site; especially valuable in hot loops and for `reified` generics. (b) is correct — precisely because of inlining, a non-local `return` that exits the enclosing function is permitted inside inline lambdas (ordinary lambdas need `return@label`). (c) is correct — `noinline` excludes a specific parameter from inlining, needed when a lambda must be passed on as an object or stored. (d) is **wrong**: inlining copies the body into every call site, so bytecode usually **grows**; mark `inline` mainly on functions with lambda parameters or `reified` type params. The related `crossinline` modifier forbids non-local returns when the lambda is invoked from another execution context."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "inline fun <T> measure(block: () -> T): T {\n    val start = System.nanoTime()\n    val result = block()              // inlined, no Function object\n    println(System.nanoTime() - start)\n    return result\n}\n\ninline fun run2(a: () -> Unit, noinline b: () -> Unit) {\n    a()\n    val saved: () -> Unit = b   // OK only because b is noinline\n    saved()\n}"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Inline functions",
+        "url": "https://kotlinlang.org/docs/inline-functions.html"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Что произойдёт при компиляции объявления `class Box<out T>(val value: T) { fun add(item: T) {} }`?",
+      "en": "What happens when compiling `class Box<out T>(val value: T) { fun add(item: T) {} }`?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Ошибка компиляции: `T` объявлен как `out` (ковариантный), но используется в in-позиции — параметре функции `add`",
+          "en": "Compile error: `T` is declared `out` (covariant) but appears in an in-position — the parameter of `add`"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Скомпилируется без проблем, `out` влияет только на присваивание переменных",
+          "en": "Compiles fine; `out` only affects variable assignment"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Ошибка: `val value: T` нельзя использовать с `out`, потому что свойство хранит `T`",
+          "en": "Error: `val value: T` cannot be used with `out` because the property stores a `T`"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Предупреждение, но не ошибка; компилятор автоматически заменит `T` на `Any?` в `add`",
+          "en": "A warning, not an error; the compiler auto-substitutes `T` with `Any?` in `add`"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Модификатор `out` объявляет **ковариантность**: `T` может появляться только в **out-позициях** (типы возвращаемых значений, типы read-only свойств), но не в **in-позициях** (параметры функций). Метод `fun add(item: T)` принимает `T` как параметр — это in-позиция, поэтому компилятор выдаёт ошибку «Type parameter T is declared as 'out' but occurs in 'in' position». Значит (a) верен. Вариант (c) ошибочен: `val value: T` как раз **разрешён** — read-only свойство является out-позицией; ошибку даёт именно `add`, а не свойство (а вот `var value: T` было бы запрещено из-за сеттера). (b) и (d) неверны: ограничение проверяется компилятором строго и существует ради безопасности — если бы `Box<Cat>` можно было использовать как `Box<Animal>` и при этом вызвать `add(Dog())`, типобезопасность нарушилась бы. Локально обойти ограничение можно аннотацией `@UnsafeVariance`.",
+      "en": "The `out` modifier declares **covariance**: `T` may appear only in **out-positions** (return types, read-only property types), never in **in-positions** (function parameters). The method `fun add(item: T)` takes `T` as a parameter — an in-position — so the compiler reports 'Type parameter T is declared as out but occurs in in position'. Thus (a). (c) is wrong: `val value: T` is actually **allowed** — a read-only property is an out-position; the error comes from `add`, not the property (whereas `var value: T` would be rejected because of its setter). (b) and (d) are wrong: the rule is strictly enforced for safety — if `Box<Cat>` could be used as `Box<Animal>` and you could call `add(Dog())`, type safety would break. You can locally suppress the check with `@UnsafeVariance`."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "// Compile error on add()'s parameter:\nclass Box<out T>(val value: T) {\n    fun add(item: T) {}   // error: T in 'in' position\n}\n\n// Valid covariant producer:\nclass ReadOnlyBox<out T>(val value: T) {\n    fun get(): T = value  // out-position is fine\n}"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Generics — variance",
+        "url": "https://kotlinlang.org/docs/generics.html#variance"
+      }
+    ]
+  },
+  {
+    "id": "kt-lang-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Метод Java возвращает тип без аннотаций nullability, например `public String getName()`. Как Kotlin трактует этот тип и каковы последствия?",
+      "en": "A Java method returns a type with no nullability annotations, e.g. `public String getName()`. How does Kotlin treat this type, and what are the consequences?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Как платформенный тип `String!`: проверки на `null` не навязываются на этапе компиляции, NPE может возникнуть в рантайме при обращении как к non-null",
+          "en": "As a platform type `String!`: null checks aren't enforced at compile time, and an NPE may occur at runtime if used as non-null"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Всегда как `String?` (nullable), поэтому компилятор заставит обрабатывать `null` и NPE невозможен",
+          "en": "Always as `String?` (nullable), so the compiler forces null handling and an NPE is impossible"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Всегда как `String` (non-null), и компилятор гарантирует, что Java никогда не вернёт `null`",
+          "en": "Always as `String` (non-null), and the compiler guarantees Java never returns `null`"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Код не скомпилируется, пока вызов не обёрнут в `try/catch` для `NullPointerException`",
+          "en": "The code won't compile until the call is wrapped in `try/catch` for `NullPointerException`"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Типы из Java без аннотаций nullability (`@Nullable`/`@NonNull`, JSpecify и т. п.) Kotlin трактует как **платформенные типы**, обозначаемые `String!`. Для них компилятор **ослабляет** проверки: вы можете использовать значение и как nullable, и как non-null — ответственность переносится на разработчика. Поэтому (a) верен. Если присвоить платформенный тип non-null переменной (`val s: String = javaObj.getName()`), компилятор вставит проверку через `Intrinsics.checkNotNullExpressionValue`, и при фактическом `null` вы получите NPE **в точке присваивания/использования**. (b) неверен: компилятор не заставляет обрабатывать `null` для платформенных типов — в этом и риск. (c) неверен: никаких гарантий non-null нет. (d) неверен: `try/catch` не требуется. Лучшая практика — снабжать Java-API аннотациями nullability или сразу объявлять явный Kotlin-тип (`String?`), фиксируя контракт.",
+      "en": "Java types lacking nullability annotations (`@Nullable`/`@NonNull`, JSpecify, etc.) are treated by Kotlin as **platform types**, written `String!`. For these the compiler **relaxes** checking: you may use the value as either nullable or non-null, shifting responsibility to the developer. Hence (a). If you assign a platform type to a non-null variable (`val s: String = javaObj.getName()`), the compiler inserts a check via `Intrinsics.checkNotNullExpressionValue`, and an actual `null` produces an NPE **at the assignment/usage site**. (b) is wrong: the compiler does not force null handling for platform types — that's the hazard. (c) is wrong: there is no non-null guarantee. (d) is wrong: no `try/catch` is required. Best practice: annotate the Java API with nullability annotations, or immediately declare an explicit Kotlin type (`String?`) to pin down the contract."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "// Java: public String getName() { return null; }\n\nval platform = javaObj.getName()             // type is String! (platform)\nval nullable: String? = javaObj.getName()    // safe choice\nval nonNull: String = javaObj.getName()      // compiles, but NPE at runtime if null\nprintln(nonNull.length)"
+    },
+    "refs": [
+      {
+        "title": "Kotlin docs: Calling Java from Kotlin — Null-safety and platform types",
+        "url": "https://kotlinlang.org/docs/java-interop.html#null-safety-and-platform-types"
+      }
+    ]
+  }
+]

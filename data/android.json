@@ -1,0 +1,875 @@
+[
+  {
+    "id": "and-core-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Какой метод жизненного цикла Activity всегда вызывается ровно один раз сразу после создания объекта Activity и предназначен для инициализации UI через setContentView()?",
+      "en": "Which Activity lifecycle method is always called exactly once right after the Activity object is created and is intended to initialize the UI via setContentView()?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "onStart()",
+          "en": "onStart()"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "onCreate(Bundle?)",
+          "en": "onCreate(Bundle?)"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "onResume()",
+          "en": "onResume()"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "onAttach()",
+          "en": "onAttach()"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "`onCreate(Bundle?)` вызывается один раз при первом создании Activity и является местом для базовой инициализации: вызов `setContentView()`, привязка View, восстановление состояния из переданного `savedInstanceState`. `onStart()` делает Activity видимой и может вызываться многократно (при каждом переходе из остановленного состояния), `onResume()` переводит Activity в активное состояние взаимодействия с пользователем и тоже вызывается многократно. `onAttach()` вообще не относится к Activity — это метод жизненного цикла Fragment, вызываемый при присоединении фрагмента к контексту хоста. Важно: при пересоздании из-за смены конфигурации `onCreate()` вызывается снова с новым экземпляром Activity, а `savedInstanceState` будет не null.",
+      "en": "`onCreate(Bundle?)` is called once when the Activity is first created and is the place for fundamental setup: calling `setContentView()`, binding views, and restoring state from the supplied `savedInstanceState`. `onStart()` makes the Activity visible and can be called multiple times (each time it returns from the stopped state); `onResume()` brings the Activity to the foreground for user interaction and is also called repeatedly. `onAttach()` doesn't belong to Activity at all — it's a Fragment lifecycle method invoked when the fragment attaches to its host context. Note: on a configuration-change recreation, `onCreate()` runs again on a brand-new Activity instance and `savedInstanceState` will be non-null."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "The activity lifecycle",
+        "url": "https://developer.android.com/guide/components/activities/activity-lifecycle"
+      }
+    ]
+  },
+  {
+    "id": "and-core-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Какой из перечисленных классов НЕ является одним из четырёх основных компонентов приложения Android?",
+      "en": "Which of the following is NOT one of the four core Android application components?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Service",
+          "en": "Service"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "BroadcastReceiver",
+          "en": "BroadcastReceiver"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Fragment",
+          "en": "Fragment"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "ContentProvider",
+          "en": "ContentProvider"
+        }
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": {
+      "ru": "Четыре основных компонента приложения — это `Activity`, `Service`, `BroadcastReceiver` и `ContentProvider`. Каждый из них является точкой входа, через которую система или другое приложение может запустить ваше приложение, и каждый (кроме динамически зарегистрированных receiver'ов) объявляется в манифесте. `Fragment` НЕ является компонентом приложения: это многократно используемая часть UI, которая всегда живёт внутри хоста (Activity или другого Fragment), не имеет собственной записи в манифесте и не может быть запущена системой напрямую через Intent. Фрагмент управляется `FragmentManager` хоста и имеет собственный жизненный цикл, но полностью зависит от жизненного цикла хост-компонента.",
+      "en": "The four core application components are `Activity`, `Service`, `BroadcastReceiver`, and `ContentProvider`. Each is an entry point through which the system or another app can enter your app, and each (except dynamically registered receivers) is declared in the manifest. `Fragment` is NOT an app component: it's a reusable portion of UI that always lives inside a host (an Activity or another Fragment), has no manifest entry, and cannot be launched directly by the system via an Intent. A fragment is driven by its host's `FragmentManager` and has its own lifecycle, but it is entirely subordinate to the host component's lifecycle."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Application fundamentals",
+        "url": "https://developer.android.com/guide/components/fundamentals"
+      }
+    ]
+  },
+  {
+    "id": "and-core-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Чем поведение ViewModel принципиально отличается от onSaveInstanceState() при сохранении состояния экрана?",
+      "en": "How does a ViewModel fundamentally differ from onSaveInstanceState() for preserving screen state?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "ViewModel переживает завершение процесса системой, а onSaveInstanceState() — нет",
+          "en": "ViewModel survives system-initiated process death, whereas onSaveInstanceState() does not"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "ViewModel переживает смену конфигурации, но не завершение процесса; Bundle из onSaveInstanceState() переживает и то, и другое (для ограниченного объёма данных)",
+          "en": "ViewModel survives configuration changes but not process death; the onSaveInstanceState() Bundle survives both (for a limited amount of data)"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Оба механизма сохраняют данные на диск и переживают перезагрузку устройства",
+          "en": "Both mechanisms persist data to disk and survive a device reboot"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "ViewModel может хранить только примитивы и Parcelable, как и Bundle",
+          "en": "A ViewModel can only hold primitives and Parcelable, just like a Bundle"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "`ViewModel` живёт в памяти и переживает смену конфигурации (поворот, смена темы), потому что удерживается `ViewModelStore`, который сохраняется при пересоздании Activity. Но при завершении процесса системой (например, в фоне из-за нехватки памяти) ViewModel уничтожается вместе с процессом. `onSaveInstanceState()` сериализует небольшой `Bundle`, который система хранит вне процесса вашего приложения и восстанавливает как при смене конфигурации, так и после завершения и перезапуска процесса. Поэтому подходы дополняют друг друга: ViewModel — для больших объектов и асинхронной работы во время смены конфигурации; Bundle (или `SavedStateHandle`, который пишет в тот же сохранённый стейт) — для минимального состояния, переживающего process death. Ни один из них не переживает перезагрузку устройства — для этого нужна постоянная память (DataStore, Room и т. п.).",
+      "en": "A `ViewModel` lives in memory and survives configuration changes (rotation, theme switch) because it is held by a `ViewModelStore` that is retained across Activity recreation. But on system-initiated process death (e.g., backgrounded under memory pressure) the ViewModel is destroyed along with the process. `onSaveInstanceState()` serializes a small `Bundle` that the system stores outside your app's process and restores on both configuration changes and process death/restart. The approaches are complementary: use a ViewModel for large objects and in-flight async work across config changes; use the Bundle (or `SavedStateHandle`, which writes to that same saved state) for minimal state that must survive process death. Neither survives a device reboot — that requires persistent storage (DataStore, Room, etc.)."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Saving UI states",
+        "url": "https://developer.android.com/topic/libraries/architecture/saving-states"
+      }
+    ]
+  },
+  {
+    "id": "and-core-4",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Activity объявлена с launchMode=\"singleTask\". Она уже находится в стеке (не на вершине), и приходит новый Intent для её запуска. Что произойдёт?",
+      "en": "An Activity is declared with launchMode=\"singleTask\". It already exists in the back stack (not at the top), and a new Intent targets it. What happens?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Создаётся новый экземпляр Activity поверх существующего",
+          "en": "A new instance of the Activity is created on top of the existing one"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Существующий экземпляр выводится наверх, все Activity над ним уничтожаются, и вызывается onNewIntent()",
+          "en": "The existing instance is brought to the top, all activities above it are destroyed, and onNewIntent() is called"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Существующий экземпляр выводится наверх без уничтожения других Activity, onNewIntent() не вызывается",
+          "en": "The existing instance is brought to the top without destroying other activities, and onNewIntent() is not called"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Создаётся новая задача (task) с новым экземпляром Activity",
+          "en": "A new task is created with a new instance of the Activity"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "При `singleTask` система гарантирует, что в задаче существует только один экземпляр такой Activity, причём она является корнем своей задачи. Если экземпляр уже есть в стеке, новый не создаётся: существующий выводится на вершину, а все Activity, находившиеся над ним, удаляются из стека (clear-top поведение). Доставка Intent происходит через `onNewIntent(Intent)` на существующем экземпляре — поэтому важно вызывать `setIntent()` внутри `onNewIntent()`, иначе `getIntent()` продолжит возвращать старый Intent. Вариант (a) описывает `standard`. Вариант (c) ближе к `singleTop`, но `singleTop` переиспользует экземпляр только если он уже на вершине, и не очищает стек. Вариант (d) — это поведение, требующее отдельной affinity или флага `FLAG_ACTIVITY_NEW_TASK`, а не автоматическое следствие `singleTask` для уже существующей задачи.",
+      "en": "With `singleTask`, the system guarantees only one instance of the Activity in its task, and it is the root of that task. If the instance already exists in the stack, no new one is created: the existing instance is brought to the top and every Activity that was above it is removed (clear-top behavior). The Intent is delivered to the existing instance via `onNewIntent(Intent)` — so you should call `setIntent()` inside `onNewIntent()`, otherwise `getIntent()` keeps returning the old Intent. Option (a) describes `standard`. Option (c) is closer to `singleTop`, but `singleTop` only reuses the instance if it's already at the top and never clears the stack. Option (d) requires a distinct affinity or `FLAG_ACTIVITY_NEW_TASK`, not an automatic consequence of `singleTask` for an already-existing task."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "override fun onNewIntent(intent: Intent) {\n    super.onNewIntent(intent)\n    // Without this, getIntent() still returns the original launch Intent\n    setIntent(intent)\n    handleDeepLink(intent)\n}"
+    },
+    "refs": [
+      {
+        "title": "Tasks and the back stack",
+        "url": "https://developer.android.com/guide/components/activities/tasks-and-back-stack"
+      }
+    ]
+  },
+  {
+    "id": "and-core-5",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Вы получили утечку памяти из-за того, что синглтон удерживает Context Activity. Какой Context следует передавать в долгоживущие объекты (синглтоны, библиотеки), чтобы избежать этого?",
+      "en": "You have a memory leak because a singleton holds an Activity Context. Which Context should you pass to long-lived objects (singletons, libraries) to avoid this?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Context, полученный через Activity.getApplicationContext() (Application context)",
+          "en": "The Context from Activity.getApplicationContext() (the Application context)"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Сам this (Activity), потому что он всегда актуален",
+          "en": "The Activity itself (this), because it is always up to date"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Context из getBaseContext()",
+          "en": "The Context from getBaseContext()"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Новый Context, созданный через ContextWrapper(activity)",
+          "en": "A new Context created via ContextWrapper(activity)"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Долгоживущие объекты должны удерживать `Application` context (`getApplicationContext()`), потому что он живёт столько же, сколько процесс приложения, и не привязан к жизненному циклу конкретной Activity. Удержание самой Activity (вариант b) — классическая причина утечки: после поворота или закрытия экрана уничтоженный экземпляр Activity не может быть собран GC, пока на него ссылается синглтон, что тянет за собой всю иерархию View и ресурсы. `getBaseContext()` (вариант c) возвращает обёрнутый базовый контекст Activity — он по-прежнему связан с Activity и так же утечёт; его прямое использование не рекомендуется. `ContextWrapper(activity)` (вариант d) лишь оборачивает тот же Activity context, ссылка на Activity сохраняется. Важная оговорка: Application context НЕ годится для операций, требующих UI-темы или работы с окнами (например, для инфлейта View с темой или показа Dialog) — там нужен именно Activity context.",
+      "en": "Long-lived objects should hold the `Application` context (`getApplicationContext()`) because it lives as long as the app process and is not tied to any single Activity's lifecycle. Holding the Activity itself (option b) is the classic leak: after a rotation or screen close, the destroyed Activity instance can't be garbage-collected while a singleton references it, dragging the whole View hierarchy and resources with it. `getBaseContext()` (option c) returns the Activity's wrapped base context — still tied to the Activity, so it leaks the same way, and using it directly is discouraged. `ContextWrapper(activity)` (option d) just wraps the same Activity context; the Activity reference is retained. Important caveat: the Application context is NOT suitable for UI/theme- or window-dependent operations (e.g., themed View inflation or showing a Dialog) — those require an Activity context."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Context",
+        "url": "https://developer.android.com/reference/android/content/Context"
+      }
+    ]
+  },
+  {
+    "id": "and-core-6",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Какие из утверждений об intent-фильтрах и явных/неявных интентах ВЕРНЫ? (Выберите все подходящие)",
+      "en": "Which statements about intent filters and explicit/implicit intents are TRUE? (Select all that apply)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Неявный Intent сопоставляется с компонентами по action, category и data согласно их intent-фильтрам",
+          "en": "An implicit Intent is matched against components by action, category, and data per their intent filters"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Чтобы компонент мог принимать неявные интенты от других приложений, его обычно нужно объявить с android:exported=\"true\"",
+          "en": "For a component to receive implicit intents from other apps it generally must be declared with android:exported=\"true\""
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Любой неявный Intent, проходящий через фильтр, должен содержать категорию CATEGORY_DEFAULT, чтобы быть доставленным в Activity через startActivity()",
+          "en": "Any implicit Intent passing through a filter must include CATEGORY_DEFAULT to be delivered to an Activity via startActivity()"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Явный Intent с указанным компонентом всё равно проверяется на соответствие intent-фильтрам этого компонента",
+          "en": "An explicit Intent that names a component is still validated against that component's intent filters"
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": {
+      "ru": "(a) Верно: разрешение неявного Intent основано на трёх тестах — action, category и data (схема, host, MIME-тип) — против `<intent-filter>` объявленных компонентов. (b) Верно: начиная с Android 12 (API 31) для компонентов с intent-фильтрами необходимо явно указывать `android:exported`; чтобы принимать интенты от других приложений (а неявные часто приходят извне), требуется `exported=\"true\"`. (c) Верно: система автоматически добавляет `CATEGORY_DEFAULT` к неявным интентам, передаваемым в `startActivity()`/`startActivityForResult()`, поэтому фильтр Activity ОБЯЗАН объявлять `android.intent.category.DEFAULT`, иначе совпадения не будет. (d) Неверно: явный Intent адресует конкретный компонент по имени класса (или ComponentName), и intent-фильтры при этом ИГНОРИРУЮТСЯ — компонент получит Intent независимо от наличия или содержимого своих фильтров (с учётом ограничений видимости/прав).",
+      "en": "(a) True: implicit Intent resolution is based on three tests — action, category, and data (scheme, host, MIME type) — against the `<intent-filter>` of declared components. (b) True: since Android 12 (API 31), components with intent filters must declare `android:exported` explicitly; to receive intents from other apps (and implicit ones often originate externally) you need `exported=\"true\"`. (c) True: the system automatically adds `CATEGORY_DEFAULT` to implicit intents passed to `startActivity()`/`startActivityForResult()`, so the Activity's filter MUST declare `android.intent.category.DEFAULT` or it won't match. (d) False: an explicit Intent targets a specific component by class name (or ComponentName), and intent filters are IGNORED — the component receives the Intent regardless of whether it has filters or what they contain (subject to visibility/permission constraints)."
+    },
+    "code": {
+      "lang": "xml",
+      "src": "<activity android:name=\".ShareActivity\" android:exported=\"true\">\n    <intent-filter>\n        <action android:name=\"android.intent.action.SEND\" />\n        <category android:name=\"android.intent.category.DEFAULT\" />\n        <data android:mimeType=\"text/plain\" />\n    </intent-filter>\n</activity>"
+    },
+    "refs": [
+      {
+        "title": "Intents and intent filters",
+        "url": "https://developer.android.com/guide/components/intents-filters"
+      }
+    ]
+  },
+  {
+    "id": "and-core-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Какое утверждение наиболее точно описывает SavedStateHandle во ViewModel?",
+      "en": "Which statement most accurately describes SavedStateHandle in a ViewModel?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Это просто синоним обычного поля ViewModel: данные в нём живут только до завершения процесса",
+          "en": "It's just an alias for a normal ViewModel field: its data only lives until process death"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Это key-value хранилище, подключённое к механизму сохранённого состояния (saved state), благодаря чему данные переживают и смену конфигурации, и завершение процесса системой",
+          "en": "It's a key-value store wired into the saved-state mechanism, so its data survives both configuration changes and system-initiated process death"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Он сохраняет данные на диск через SharedPreferences и переживает перезагрузку устройства",
+          "en": "It persists data to disk via SharedPreferences and survives a device reboot"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Он работает только с LiveData и не поддерживает простой синхронный доступ get/set",
+          "en": "It only works with LiveData and does not support plain synchronous get/set access"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "`SavedStateHandle` — это key-value контейнер, передаваемый ViewModel'и через `SavedStateViewModelFactory` и подключённый к `SavedStateRegistry` владельца. Данные, помещённые в него, сериализуются в тот же `Bundle`, что и `onSaveInstanceState()`, поэтому переживают не только смену конфигурации (как обычная ViewModel), но и завершение процесса системой с последующим восстановлением. Это делает его идеальным для хранения небольшого критичного состояния (например, поискового запроса или выбранного id) при использовании ViewModel. Вариант (a) неверен — в этом и состоит его отличие от обычного поля. (c) неверно: данные хранятся в сохранённом состоянии в памяти системы (ограничено размером Bundle и Binder-транзакции, ориентировочно около 1 МБ), а НЕ в SharedPreferences, и перезагрузку устройства они не переживают. (d) неверно: API богатый — есть синхронные `get`/`set`/`contains`/`remove`, а также `getStateFlow()` и `getLiveData()` для наблюдения. Хранимые значения должны быть совместимы с Bundle (примитивы, Parcelable, Serializable и т. п.).",
+      "en": "`SavedStateHandle` is a key-value container handed to the ViewModel via `SavedStateViewModelFactory` and wired into the owner's `SavedStateRegistry`. Values placed in it are serialized into the same `Bundle` as `onSaveInstanceState()`, so they survive not only configuration changes (like a normal ViewModel) but also system-initiated process death and subsequent restoration. That makes it ideal for small, critical state (e.g., a search query or a selected id) when using a ViewModel. Option (a) is wrong — that's precisely how it differs from a plain field. (c) is wrong: data lives in the system's saved state in memory (bounded by Bundle/Binder transaction size, on the order of ~1 MB), NOT in SharedPreferences, and it does not survive a reboot. (d) is wrong: the API is rich — synchronous `get`/`set`/`contains`/`remove`, plus `getStateFlow()` and `getLiveData()` for observation. Stored values must be Bundle-compatible (primitives, Parcelable, Serializable, etc.)."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "class SearchViewModel(\n    private val state: SavedStateHandle\n) : ViewModel() {\n    val query: StateFlow<String> =\n        state.getStateFlow(\"query\", \"\")\n\n    fun setQuery(q: String) {\n        state[\"query\"] = q // survives config change AND process death\n    }\n}"
+    },
+    "refs": [
+      {
+        "title": "Saved state module for ViewModel",
+        "url": "https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate"
+      }
+    ]
+  },
+  {
+    "id": "and-core-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Приложение разбито на несколько процессов через android:process. Что верно относительно класса Application и статических полей в такой конфигурации?",
+      "en": "An app is split into multiple processes via android:process. What is true about the Application class and static fields in this setup?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Application создаётся один раз, и статические поля общие для всех процессов",
+          "en": "Application is created once and static fields are shared across all processes"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "В каждом процессе создаётся свой экземпляр Application (вызывается onCreate()), и статические поля НЕ разделяются между процессами",
+          "en": "Each process gets its own Application instance (onCreate() is called), and static fields are NOT shared across processes"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Application существует только в главном процессе; в дополнительных процессах его нет",
+          "en": "The Application exists only in the main process; additional processes have no Application"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Статические поля автоматически синхронизируются между процессами через Binder",
+          "en": "Static fields are automatically synchronized across processes via Binder"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Каждый процесс приложения имеет собственную виртуальную машину и собственную копию загруженных классов. Поэтому при работе компонента в отдельном процессе (`android:process`) система создаёт ОТДЕЛЬНЫЙ экземпляр вашего `Application` в этом процессе и вызывает его `onCreate()` ещё раз. Соответственно статические/`object`-поля, синглтоны и кэши в памяти НЕ разделяются между процессами — каждый процесс видит свою копию. Это типичная ловушка: разработчик инициализирует синглтон в `Application.onCreate()`, ожидая единственную инициализацию, но в многопроцессном приложении `onCreate()` выполняется в каждом процессе (что также влияет на инициализацию аналитики/Crashlytics — нужно проверять имя текущего процесса). Вариант (a) описывает однопроцессный случай. (c) неверно — Application присутствует в каждом процессе. (d) неверно — память процессов изолирована; для обмена нужны IPC-механизмы (Binder/AIDL, `ContentProvider`, `Messenger`, файлы), а не «автоматическая синхронизация статических полей».",
+      "en": "Each app process has its own VM and its own copy of loaded classes. So when a component runs in a separate process (`android:process`), the system creates a SEPARATE instance of your `Application` in that process and calls its `onCreate()` again. Consequently, static/`object` fields, singletons, and in-memory caches are NOT shared across processes — each process sees its own copy. This is a classic trap: a developer initializes a singleton in `Application.onCreate()` expecting a single init, but in a multi-process app `onCreate()` runs in every process (which also affects analytics/Crashlytics init — you must check the current process name). Option (a) describes the single-process case. (c) is wrong — an Application exists in every process. (d) is wrong — process memory is isolated; sharing requires IPC (Binder/AIDL, a `ContentProvider`, `Messenger`, files), not 'automatic static-field synchronization'."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "override fun onCreate() {\n    super.onCreate()\n    // Runs in EVERY process. Guard process-specific init.\n    // getProcessName() is available on Application since API 28.\n    if (getProcessName() == packageName) {\n        initAnalyticsForMainProcessOnly()\n    }\n}"
+    },
+    "refs": [
+      {
+        "title": "Processes and threads overview",
+        "url": "https://developer.android.com/guide/components/processes-and-threads"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Какой код, выполняемый в главном (UI) потоке, с наибольшей вероятностью вызовет ANR (Application Not Responding)?",
+      "en": "Which piece of code, executed on the main (UI) thread, is most likely to cause an ANR (Application Not Responding)?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Синхронный сетевой запрос длительностью 10 секунд",
+          "en": "A synchronous network request that takes 10 seconds"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Обновление текста в TextView",
+          "en": "Updating the text of a TextView"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Запуск корутины через viewModelScope.launch с Dispatchers.IO",
+          "en": "Launching a coroutine via viewModelScope.launch with Dispatchers.IO"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Чтение одного значения из SharedPreferences, уже загруженного в память",
+          "en": "Reading a single value from SharedPreferences already loaded into memory"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** Главный поток обрабатывает события ввода и отвечает за отрисовку. Блокировка его синхронным сетевым вызовом (~10 с) не даёт системе обрабатывать ввод; Android выбрасывает ANR примерно через **5 секунд** неотзывчивости для событий ввода (для broadcast/service таймауты другие). Сетевой I/O в главном потоке к тому же кидает `NetworkOnMainThreadException` начиная с Honeycomb (API 11).\n\n**Почему не остальные:**\n- **(b)** Обновление `TextView` — быстрая, штатная операция главного потока.\n- **(c)** `Dispatchers.IO` уносит работу *с* главного потока; сам `launch` возвращает управление мгновенно.\n- **(d)** Чтение уже загруженного значения `SharedPreferences` — это дешёвый поиск по map в памяти. (Первая загрузка может заблокировать поток — вот настоящая ловушка, — но кэшированное чтение нет.)\n\nИсправление для (a) — вынести работу на фоновый диспетчер/поток и вернуть результат в главный поток.",
+      "en": "**Why (a):** The main thread dispatches input events and drives rendering. Blocking it with a synchronous network call (~10s) prevents the system from processing input; Android raises an ANR after **~5 s** of unresponsiveness for input events (different timeouts apply to broadcasts/services). Network I/O on the main thread also throws `NetworkOnMainThreadException` since Honeycomb (API 11).\n\n**Why not the others:**\n- **(b)** Updating a `TextView` is a fast, expected main-thread operation.\n- **(c)** `Dispatchers.IO` moves work *off* the main thread; the launch itself returns immediately.\n- **(d)** Reading an already-loaded `SharedPreferences` value is an in-memory map lookup — cheap. (The first load can block, which is the real gotcha, but a cached read does not.)\n\nThe fix for (a) is offloading to a background dispatcher/thread and posting results back to the main thread."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "ANRs",
+        "url": "https://developer.android.com/topic/performance/vitals/anr"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Что из перечисленного — главное отличие DataStore от SharedPreferences?",
+      "en": "Which of the following is the key difference between DataStore and SharedPreferences?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "DataStore предоставляет асинхронный, основанный на Flow/корутинах API и не блокирует вызывающий поток на дисковом I/O",
+          "en": "DataStore offers an asynchronous, Flow/coroutine-based API and does not block the calling thread on disk I/O"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "DataStore хранит данные в реляционной таблице и поддерживает SQL-запросы",
+          "en": "DataStore stores data in a relational table and supports SQL queries"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "SharedPreferences шифрует данные по умолчанию, а DataStore — нет",
+          "en": "SharedPreferences encrypts data by default, while DataStore does not"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "DataStore работает только с примитивами, а SharedPreferences — с любыми объектами",
+          "en": "DataStore works only with primitives, while SharedPreferences works with any object"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** `DataStore` создавался как замена `SharedPreferences`. Он отдаёт данные как `Flow<T>` и использует `suspend`-функции для записи, поэтому чтение/запись по умолчанию идут на фоновом диспетчере (`Dispatchers.IO`) и не блокируют вызывающий поток. У `SharedPreferences` есть синхронный `commit()` (блокирует) и `apply()`, чьи отложенные записи могут выполняться в главном потоке при переходах жизненного цикла (`QueuedWork`), иногда вызывая ANR. DataStore также даёт транзакционную согласованность и типизированный вариант (Proto DataStore).\n\n**Почему не остальные:**\n- **(b)** Это описание **Room**, а не DataStore. Preferences DataStore — это ключ-значение; Proto DataStore — сериализованный объект, ни то ни другое не SQL.\n- **(c)** Ни один не шифрует по умолчанию; для шифрования нужны дополнительные слои (например, собственный сериализатор для DataStore).\n- **(d)** Перевёрнуто и неверно: SharedPreferences поддерживает фиксированный набор примитивов + String/Set, а не произвольные объекты; Proto DataStore же работает со структурированными объектами.",
+      "en": "**Why (a):** `DataStore` was designed to replace `SharedPreferences`. It exposes data as a `Flow<T>` and uses `suspend` functions for writes, so reads/writes happen on a background dispatcher (`Dispatchers.IO`) by default and do not block the caller. `SharedPreferences` has the synchronous `commit()` (blocks) and `apply()`, whose pending writes can run on the main thread during lifecycle transitions (`QueuedWork`), occasionally causing ANRs. DataStore also offers transactional consistency and a typed variant (Proto DataStore).\n\n**Why not the others:**\n- **(b)** That describes **Room**, not DataStore. Preferences DataStore is key-value; Proto DataStore is a serialized object — neither is SQL.\n- **(c)** Neither encrypts by default; encryption requires extra layers (e.g., a custom serializer for DataStore).\n- **(d)** Reversed and wrong: SharedPreferences supports a fixed set of primitive types + String/Set, not arbitrary objects; Proto DataStore handles structured objects."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "DataStore",
+        "url": "https://developer.android.com/topic/libraries/architecture/datastore"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Приложению нужно гарантированно загрузить логи на сервер: задача должна пережить перезагрузку устройства и выполниться даже после закрытия приложения, но не обязана быть мгновенной. Какой механизм подходит лучше всего?",
+      "en": "An app must reliably upload logs to a server: the task must survive a device reboot and run even after the app is closed, but it need not be immediate. Which mechanism fits best?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "WorkManager с ограничением NetworkType.CONNECTED",
+          "en": "WorkManager with a NetworkType.CONNECTED constraint"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Корутина в GlobalScope, запущенная из Activity",
+          "en": "A coroutine in GlobalScope launched from the Activity"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Обычный (background) Service, запущенный через startService()",
+          "en": "A plain background Service started via startService()"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Планирование через postDelayed() на Handler главного потока",
+          "en": "Scheduling via postDelayed() on the main thread Handler"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** `WorkManager` — рекомендуемый API для **отложенной, гарантированной** фоновой работы. Он хранит задачи в собственной БД, поэтому они переживают смерть процесса и перезагрузку (перепланируются его boot-receiver'ом), и поддерживает ограничения вроде наличия сети. Под капотом он использует JobScheduler (или AlarmManager/BroadcastReceiver на старых API), соблюдая Doze и ограничения на фон.\n\n**Почему не остальные:**\n- **(b)** Корутина в `GlobalScope` умирает вместе с процессом; ничто не перезапустит её после убийства приложения или перезагрузки. Ни персистентности, ни ограничений.\n- **(c)** С Android 8 (API 26) запуск фонового `Service` сильно ограничен (`startService` из фона кидает `IllegalStateException`); фоновый сервис может быть убит и не переживёт перезагрузку.\n- **(d)** `postDelayed` живёт лишь пока жив процесс и главный поток; это не долговечно и не предназначено для фонового планирования.",
+      "en": "**Why (a):** `WorkManager` is the recommended API for **deferrable, guaranteed** background work. It persists tasks in its own database, so they survive process death and reboots (re-scheduled by its boot receiver), and supports constraints like network availability. Under the hood it uses JobScheduler (or AlarmManager/BroadcastReceiver on older APIs), respecting Doze/background limits.\n\n**Why not the others:**\n- **(b)** A `GlobalScope` coroutine dies with the process; nothing reschedules it after the app is killed or the device reboots. No persistence, no constraints.\n- **(c)** Since Android 8 (API 26), background `Service` start is heavily restricted (`startService` from the background throws `IllegalStateException`); a backgrounded service can be killed and won't survive reboot.\n- **(d)** `postDelayed` only lives as long as the process and main thread; it's not durable and isn't meant for background scheduling."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val constraints = Constraints.Builder()\n    .setRequiredNetworkType(NetworkType.CONNECTED)\n    .build()\n\nval upload = OneTimeWorkRequestBuilder<UploadWorker>()\n    .setConstraints(constraints)\n    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)\n    .build()\n\nWorkManager.getInstance(context)\n    .enqueueUniqueWork(\"log-upload\", ExistingWorkPolicy.KEEP, upload)"
+    },
+    "refs": [
+      {
+        "title": "Schedule tasks with WorkManager",
+        "url": "https://developer.android.com/topic/libraries/architecture/workmanager"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-4",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Что происходит с фоновым сетевым доступом и срабатыванием AlarmManager, когда устройство переходит в режим Doze?",
+      "en": "What happens to background network access and AlarmManager firing when a device enters Doze mode?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Сетевой доступ и обычные срабатывания будильников откладываются и группируются в периодические maintenance-окна",
+          "en": "Network access and standard alarms are deferred and batched into periodic maintenance windows"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Doze полностью отключает CPU, поэтому ни код, ни будильники не выполняются до разблокировки экрана",
+          "en": "Doze fully powers off the CPU, so no code or alarms run until the screen is unlocked"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Doze влияет только на foreground-сервисы, фоновые задачи продолжают работать как обычно",
+          "en": "Doze affects only foreground services; background tasks continue running as normal"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Все будильники, включая setExactAndAllowWhileIdle(), полностью игнорируются до выхода из Doze",
+          "en": "All alarms, including setExactAndAllowWhileIdle(), are completely ignored until Doze ends"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** Когда устройство неподвижно, отключено от зарядки и экран достаточно долго выключен, оно входит в **Doze**. Система откладывает фоновый сетевой доступ, `WakeLock`'и и большинство будильников `AlarmManager`, отпуская их пачками в коротких **maintenance-окнах**, которые со временем становятся реже. Job'ы/синхронизации/обычные будильники возобновляются именно в эти окна.\n\n**Почему не остальные:**\n- **(b)** Doze не выключает CPU; он группирует работу, и устройство всё равно просыпается на maintenance-окна и высокоприоритетные FCM-сообщения.\n- **(c)** Наоборот: foreground-сервисы продолжают работать; ограничивается именно *фоновая* работа.\n- **(d)** Есть явные исключения: `setAndAllowWhileIdle()` / `setExactAndAllowWhileIdle()` срабатывают даже в Doze (с ограничением примерно раз в ~9 минут), а высокоприоритетные FCM-сообщения могут разбудить приложение. Так что не *все* будильники игнорируются.",
+      "en": "**Why (a):** When the device is stationary, unplugged, and the screen is off long enough, it enters **Doze**. The system defers background network access, `WakeLock`s, and most `AlarmManager` alarms, releasing them in batches during brief **maintenance windows** that grow less frequent over time. Jobs/syncs/standard alarms resume during these windows.\n\n**Why not the others:**\n- **(b)** Doze doesn't power off the CPU; it batches work and the device still wakes for maintenance windows and high-priority FCM messages.\n- **(c)** Backwards: foreground services keep running; it's *background* work that's restricted.\n- **(d)** There are explicit escape hatches: `setAndAllowWhileIdle()` / `setExactAndAllowWhileIdle()` fire even in Doze (rate-limited to roughly once every ~9 min), and high-priority FCM messages can wake the app. So not *all* alarms are ignored."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Optimize for Doze and App Standby",
+        "url": "https://developer.android.com/training/monitoring-device-state/doze-standby"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-5",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Почему хранение ссылки на Activity Context в статическом (или долгоживущем) поле часто приводит к утечке памяти?",
+      "en": "Why does holding a reference to an Activity Context in a static (or long-lived) field often cause a memory leak?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Долгоживущая ссылка не даёт сборщику мусора освободить уничтоженную Activity и весь её граф View",
+          "en": "The long-lived reference prevents the garbage collector from reclaiming the destroyed Activity and its entire View graph"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Каждая Activity занимает фиксированные 50 МБ, которые ОС никогда не возвращает",
+          "en": "Each Activity occupies a fixed 50 MB that the OS never returns"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Статические поля автоматически создают сильную ссылку из Activity на Application",
+          "en": "Static fields automatically create a strong reference from the Activity to the Application"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Garbage collector в Android не умеет собирать объекты с переопределённым finalize()",
+          "en": "Android's garbage collector cannot collect objects that override finalize()"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** `Activity` доступна для GC, только когда на неё нет ни одной достижимой сильной ссылки. Статическое поле (или синглтон, долгоживущий `Handler`, нестатический внутренний класс, зарегистрированный listener) переживает жизненный цикл Activity. После `onDestroy()` эта висячая ссылка удерживает Activity — и весь надутый граф `View`, Drawable'ы и т. д. — в памяти. Повторный поворот экрана тогда утекает по одной Activity на поворот.\n\n**Почему не остальные:**\n- **(b)** У Activity нет фиксированного следа в 50 МБ; память — это столько, сколько потребляют дерево view/битмапы, и она *освобождаема*, как только пропадают ссылки.\n- **(c)** Направление перевёрнуто и это не автоматически — утечка вызвана *внешним* статическим полем, ссылающимся на Activity, а не Activity, ссылающейся на Application (контекст Application держать безопасно).\n- **(d)** ART прекрасно собирает финализируемые объекты; `finalize()` не рекомендуется, но здесь не причина утечки.\n\nДля долгоживущих нужд используйте application context, а для детекции таких утечек — инструменты вроде LeakCanary.",
+      "en": "**Why (a):** An `Activity` is GC-eligible only when nothing reachable holds a strong reference to it. A `static` field (or a singleton, a long-lived `Handler`, a non-static inner class, a registered listener) outlives the Activity's lifecycle. After `onDestroy()`, that dangling reference keeps the Activity — and the whole inflated `View` hierarchy, Drawables, etc. — pinned in memory. Rotating the screen repeatedly then leaks one Activity per rotation.\n\n**Why not the others:**\n- **(b)** Activities don't have a fixed 50 MB footprint; memory is whatever the view tree/bitmaps consume, and it *is* reclaimable once unreferenced.\n- **(c)** The direction is reversed and it's not automatic — the leak is the *external* static field referencing the Activity, not the Activity referencing the Application (the Application context is safe to hold).\n- **(d)** ART collects finalizable objects fine; `finalize()` is discouraged but not a leak cause here.\n\nUse the application context for long-lived needs, or tools like LeakCanary to detect such leaks."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "// Leak: static field outlives the Activity\nobject Cache {\n    var context: Context? = null // never assign an Activity here!\n}\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(b: Bundle?) {\n        super.onCreate(b)\n        Cache.context = this            // leaks this Activity\n        // Fix: Cache.context = applicationContext\n    }\n}"
+    },
+    "refs": [
+      {
+        "title": "Manage your app's memory",
+        "url": "https://developer.android.com/topic/performance/memory"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-6",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Выберите ВСЕ утверждения о Room, которые верны.",
+      "en": "Select ALL statements about Room that are correct."
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Room проверяет корректность SQL-запросов в @Query на этапе компиляции",
+          "en": "Room validates the SQL in @Query annotations at compile time"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "DAO-метод, возвращающий Flow, автоматически переизлучает данные при изменении соответствующих таблиц",
+          "en": "A DAO method returning Flow automatically re-emits when the relevant tables change"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "По умолчанию Room разрешает синхронные запросы к БД в главном потоке без всякой настройки",
+          "en": "By default Room allows synchronous database queries on the main thread with no configuration"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "suspend-функции DAO выполняют запрос на отдельном диспетчере, не блокируя вызывающий поток",
+          "en": "Suspend DAO functions run the query on a separate dispatcher without blocking the calling thread"
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** Аннотационный процессор Room разбирает каждый `@Query` против схемы на **этапе компиляции**, отлавливая опечатки и несоответствия столбцов ещё до рантайма — большое преимущество перед сырым SQLite.\n\n**Почему (b):** Наблюдаемые типы возврата (`Flow`, `LiveData`, RxJava `Flowable`) опираются на `InvalidationTracker` Room. Когда запись затрагивает таблицу, на которую ссылается запрос, Room перевыполняет его и излучает свежий результат. (Замечание: отслеживание идёт на уровне *таблиц*, поэтому несвязанные записи в ту же таблицу тоже вызывают переизлучение.)\n\n**Почему (d):** `suspend`-функции DAO отправляются на внутренний executor Room (фоновый диспетчер), поэтому запрос никогда не блокирует вызывающий поток — рекомендуемый паттерн.\n\n**Почему НЕ (c):** По умолчанию Room **выбрасывает** `IllegalStateException`, если выполнить блокирующий запрос в главном потоке. Нужно явно отказаться через `allowMainThreadQueries()` (настоятельно не рекомендуется) — иначе доступ из главного потока заблокирован именно ради предотвращения jank/ANR.",
+      "en": "**Why (a):** Room's annotation processor parses every `@Query` against the schema at **compile time**, catching typos and column mismatches before runtime — a major advantage over raw SQLite.\n\n**Why (b):** Observable return types (`Flow`, `LiveData`, RxJava `Flowable`) are backed by Room's `InvalidationTracker`. When a write touches a table referenced by the query, Room re-runs it and emits the fresh result. (Note: it tracks at *table* granularity, so unrelated writes to the same table also trigger re-emission.)\n\n**Why (d):** `suspend` DAO functions are dispatched onto Room's internal executor (a background dispatcher), so the query never blocks the caller — the recommended pattern.\n\n**Why NOT (c):** By default Room **throws** `IllegalStateException` if you run a blocking query on the main thread. You must explicitly opt out with `allowMainThreadQueries()` (strongly discouraged) — otherwise main-thread access is blocked precisely to prevent jank/ANRs."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Save data in a local database using Room",
+        "url": "https://developer.android.com/training/data-storage/room"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Список плавно прокручивается на большинстве кадров, но при первом холодном запуске прокрутка заметно «дёргается», а потом становится плавной. Какое объяснение наиболее вероятно и что лучше всего исправляет именно эту проблему?",
+      "en": "A list scrolls smoothly most of the time, but on the first cold start scrolling visibly janks, then becomes smooth. What is the most likely explanation and what best fixes this specific problem?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Горячий код ещё интерпретируется/только JIT-компилируется — Baseline Profiles предварительно компилируют его в AOT и убирают начальный jank",
+          "en": "Hot code is still interpreted/being JIT-compiled — Baseline Profiles AOT-compile it ahead of time and remove the initial jank"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Главный поток перегружен — нужно перенести отрисовку списка на фоновый поток",
+          "en": "The main thread is overloaded — move the list's rendering onto a background thread"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Сборщик мусора отключён на старте — нужно вручную вызывать System.gc() перед прокруткой",
+          "en": "The garbage collector is disabled at startup — manually call System.gc() before scrolling"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Это аппаратное ускорение ещё не включилось — нужно задать hardwareAccelerated=\"true\"",
+          "en": "Hardware acceleration hasn't kicked in yet — set hardwareAccelerated=\"true\""
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** На свежей установке ART выполняет код через интерпретатор и JIT; самые горячие пути не компилируются в AOT, пока не отработает profile-guided фоновый компилятор (часто только после того, как приложением попользовались). Поэтому *первый* запуск платит налог на интерпретацию/JIT, проявляющийся как ранний jank, который исчезает, как только код скомпилирован. **Baseline Profiles** поставляют заранее вычисленный список горячих методов/классов, которые компилируются в AOT во время установки, устраняя этот стартовый/первый jank при прокрутке. Macrobenchmark + Jetpack Profile Installer — стандартный рабочий процесс.\n\n**Почему не остальные:**\n- **(b)** Отрисовка UI обязана происходить в главном потоке; рендеринг View нельзя унести с него. Выносят *данные/работу*, а не рендеринг.\n- **(c)** Принудительный `System.gc()` — антипаттерн: он вызывает паузы, а не плавность, и проблема здесь не в GC.\n- **(d)** Аппаратное ускорение включено по умолчанию с API 14; оно не «включается позже» и не объясняет одноразовый паттерн первого запуска.",
+      "en": "**Why (a):** On a fresh install ART runs code via the interpreter and JIT; the hottest paths aren't AOT-compiled until the profile-guided background compiler runs (often only after the app has been used). The *first* run therefore pays an interpretation/JIT tax that manifests as early jank, which disappears once code is compiled. **Baseline Profiles** ship a precomputed list of hot methods/classes that are AOT-compiled at install time, eliminating that startup/first-scroll jank. Macrobenchmark + the Jetpack Profile Installer is the standard workflow.\n\n**Why not the others:**\n- **(b)** UI rendering must happen on the main thread; you can't move View rendering off it. You offload *data/work*, not rendering.\n- **(c)** Forcing `System.gc()` is an anti-pattern — it causes pauses, not smoothness, and the issue isn't GC here.\n- **(d)** Hardware acceleration is on by default since API 14; it isn't something that 'kicks in later,' and it doesn't explain the one-time first-run pattern."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Baseline Profiles overview",
+        "url": "https://developer.android.com/topic/performance/baselineprofiles/overview"
+      }
+    ]
+  },
+  {
+    "id": "and-sys-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Приложение запускает foreground-сервис из пути, выполняемого в фоне (например, из BroadcastReceiver), на Android 12+. Какое утверждение точнее всего описывает поведение системы?",
+      "en": "An app starts a foreground service from a lifecycle path that runs in the background (e.g., from a BroadcastReceiver) on Android 12+. Which statement most accurately describes the system's behavior?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Если приложение в фоне и не подпадает под разрешённое исключение, система выбросит ForegroundServiceStartNotAllowedException",
+          "en": "If the app is in the background and no permitted exemption applies, the system throws ForegroundServiceStartNotAllowedException"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Foreground-сервис всегда можно запустить из любого состояния — это и есть его назначение",
+          "en": "A foreground service can always be started from any state — that is its whole purpose"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Система молча преобразует его в обычный background-сервис без уведомления",
+          "en": "The system silently converts it into a regular background service with no notification"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Это работает, только если у приложения targetSdkVersion ниже 26",
+          "en": "This works only if the app's targetSdkVersion is below 26"
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "**Почему (a):** Android 12 (API 31) ужесточил запуск foreground-сервисов. Если приложение таргетит API 31+ и пытается запустить FGS, находясь в фоне, система выбрасывает **`ForegroundServiceStartNotAllowedException`** — *если только* не применимо исключение (например, приложение сейчас на переднем плане или недавно было, высокоприоритетное FCM-сообщение, срабатывание точного будильника, `ACTION_BOOT_COMPLETED`, вызов действия из `Notification`, сценарии Bluetooth/companion-device и т. д.). Рекомендуемая альтернатива для отложенной работы — WorkManager с expedited-запросом.\n\n**Почему не остальные:**\n- **(b)** Неверно — именно это допущение из эпохи до Android 12 и изменилось; запуск FGS из фона теперь ограничен.\n- **(c)** Система не понижает его молча до background-сервиса; она выбрасывает исключение, которое нужно обработать.\n- **(d)** Ограничение завязано на правило *запуска из фона* на API 31+, а не просто на то, таргетите ли вы ниже 26. (Более ранние ограничения API 26 ограничивают *фоновые* сервисы — это отдельное правило.)",
+      "en": "**Why (a):** Android 12 (API 31) tightened foreground-service starts. If your app targets API 31+ and tries to start an FGS while in the background, the system throws **`ForegroundServiceStartNotAllowedException`** — *unless* an exemption applies (e.g., the app is currently in the foreground or recently was, a high-priority FCM message, an exact alarm firing, `ACTION_BOOT_COMPLETED`, a `Notification` action invocation, Bluetooth/companion-device cases, etc.). The recommended alternative for deferrable work is WorkManager with an expedited request.\n\n**Why not the others:**\n- **(b)** Wrong — that pre-Android-12 assumption is exactly what changed; FGS starts from the background are now restricted.\n- **(c)** The system doesn't silently downgrade it; it throws an exception you must handle.\n- **(d)** The restriction keys off the *background start* rule on API 31+, not merely whether you target below 26. (The earlier API 26 limits restrict *background* services, a separate rule.)"
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "try {\n    ContextCompat.startForegroundService(context, intent)\n} catch (e: ForegroundServiceStartNotAllowedException) {\n    // App was in the background with no exemption.\n    // Fall back to deferrable work instead.\n    val req = OneTimeWorkRequestBuilder<SyncWorker>()\n        .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)\n        .build()\n    WorkManager.getInstance(context).enqueue(req)\n}"
+    },
+    "refs": [
+      {
+        "title": "Foreground service launch restrictions",
+        "url": "https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start"
+      }
+    ]
+  }
+]

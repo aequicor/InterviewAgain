@@ -1,0 +1,50 @@
+[
+  {
+    "id": "android",
+    "file": "data/android.json",
+    "mono": "An",
+    "accent": "#4cc9f0",
+    "count": 16,
+    "title": { "ru": "Android", "en": "Android" },
+    "desc": {
+      "ru": "Жизненный цикл, компоненты, фоновые задачи, память и производительность.",
+      "en": "Lifecycle, components, background work, memory and performance."
+    }
+  },
+  {
+    "id": "kotlin-java",
+    "file": "data/kotlin-java.json",
+    "mono": "Kt",
+    "accent": "#b18cff",
+    "count": 16,
+    "title": { "ru": "Kotlin / Java", "en": "Kotlin / Java" },
+    "desc": {
+      "ru": "Корутины, Flow, язык Kotlin, null-safety, generics и JVM.",
+      "en": "Coroutines, Flow, the Kotlin language, null-safety, generics and the JVM."
+    }
+  },
+  {
+    "id": "compose",
+    "file": "data/compose.json",
+    "mono": "Co",
+    "accent": "#63e6be",
+    "count": 16,
+    "title": { "ru": "Jetpack Compose", "en": "Jetpack Compose" },
+    "desc": {
+      "ru": "Состояние, рекомпозиция, side-effects, layout и производительность.",
+      "en": "State, recomposition, side-effects, layout and performance."
+    }
+  },
+  {
+    "id": "security",
+    "file": "data/security.json",
+    "mono": "Se",
+    "accent": "#ffd166",
+    "count": 16,
+    "title": { "ru": "Безопасность", "en": "Security" },
+    "desc": {
+      "ru": "Хранение, криптография, Keystore, TLS, OAuth и OWASP Mobile.",
+      "en": "Storage, crypto, Keystore, TLS, OAuth and OWASP Mobile."
+    }
+  }
+]

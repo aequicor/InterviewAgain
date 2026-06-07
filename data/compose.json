@@ -1,0 +1,890 @@
+[
+  {
+    "id": "cmp-state-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "В чём ключевое различие между `remember` и `rememberSaveable` в Jetpack Compose?",
+      "en": "What is the key difference between `remember` and `rememberSaveable` in Jetpack Compose?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`remember` сохраняет значение только в рамках композиции, а `rememberSaveable` дополнительно переживает изменение конфигурации и пересоздание процесса через сохранённое состояние (Bundle).",
+          "en": "`remember` keeps the value only across recompositions within the composition, while `rememberSaveable` additionally survives configuration changes and process death via saved instance state (Bundle)."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`remember` асинхронный, а `rememberSaveable` синхронный.",
+          "en": "`remember` is asynchronous while `rememberSaveable` is synchronous."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`rememberSaveable` сохраняет значение в базе данных Room, а `remember` — только в памяти.",
+          "en": "`rememberSaveable` persists the value to a Room database, whereas `remember` only stores it in memory."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Между ними нет различий — `rememberSaveable` это просто устаревший алиас `remember`.",
+          "en": "There is no difference — `rememberSaveable` is just a deprecated alias for `remember`."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`remember` кэширует результат вычисления в слоте композиции: значение сохраняется между рекомпозициями, но теряется при изменении конфигурации (например, повороте экрана) и при пересоздании Activity/процесса. `rememberSaveable` дополнительно сохраняет значение через механизм `SavedStateRegistry` (по сути `onSaveInstanceState`/`Bundle`), поэтому переживает поворот экрана и смерть процесса. Сохраняемое значение должно быть `Parcelable`/помещаемым в `Bundle` либо иметь кастомный `Saver`. Вариант (b) неверен — оба синхронны. (c) неверен — Room тут ни при чём, данные кладутся в `Bundle`, ограниченный по размеру. (d) неверен — это разные API с разной семантикой жизненного цикла.",
+      "en": "`remember` caches a computed value in the composition slot table: it survives recompositions but is lost on configuration change (e.g. rotation) and Activity/process recreation. `rememberSaveable` additionally stores the value through the `SavedStateRegistry` mechanism (essentially `onSaveInstanceState`/`Bundle`), so it survives rotation and process death. The saved value must be `Parcelable`/`Bundle`-storable or provide a custom `Saver`. Option (b) is wrong — both are synchronous. (c) is wrong — Room is unrelated; data goes into a size-limited `Bundle`. (d) is wrong — they are distinct APIs with different lifecycle semantics."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "@Composable\nfun Counter() {\n    // Lost on rotation\n    var a by remember { mutableStateOf(0) }\n    // Survives rotation & process death\n    var b by rememberSaveable { mutableStateOf(0) }\n    Button(onClick = { a++; b++ }) { Text(\"a=$a b=$b\") }\n}"
+    },
+    "refs": [
+      {
+        "title": "State and Jetpack Compose",
+        "url": "https://developer.android.com/develop/ui/compose/state"
+      }
+    ]
+  },
+  {
+    "id": "cmp-state-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Что такое «поднятие состояния» (state hoisting) и какой паттерн оно реализует в Compose?",
+      "en": "What is state hoisting and what pattern does it implement in Compose?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Перемещение состояния из композабла в вызывающий код: композабл становится stateless и получает значение через параметр `value` и колбэк `onValueChange`, реализуя однонаправленный поток данных (UDF).",
+          "en": "Moving state out of a composable up to its caller: the composable becomes stateless, receiving `value` as a parameter and an `onValueChange` callback, implementing unidirectional data flow (UDF)."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Кэширование тяжёлых вычислений в `remember`, чтобы они не повторялись при рекомпозиции.",
+          "en": "Caching expensive computations in `remember` so they don't re-run on recomposition."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Автоматическое поднятие состояния в `ViewModel` фреймворком Compose без участия разработчика.",
+          "en": "The Compose framework automatically lifting state into a `ViewModel` without developer involvement."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Перенос состояния в глобальный синглтон, доступный всем композаблам приложения.",
+          "en": "Moving state into a global singleton accessible to every composable in the app."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "State hoisting — это паттерн, при котором состояние «поднимают» из композабла к его вызывающему, превращая композабл в stateless. Каноническая сигнатура: `value: T` (текущее состояние, идёт вниз) и `onValueChange: (T) -> Unit` (события, идут вверх). Это и есть однонаправленный поток данных (UDF): данные текут вниз, события — вверх. Преимущества: единый источник истины, переиспользуемость, тестируемость, возможность разделять одно состояние между композаблами. (b) описывает мемоизацию через `remember`, а не hoisting. (c) неверен — Compose ничего не поднимает в `ViewModel` сам; разработчик решает, где держать состояние. (d) — глобальный синглтон это антипаттерн, противоречащий идее локального явного владения состоянием.",
+      "en": "State hoisting is the pattern of lifting state out of a composable up to its caller, making the composable stateless. The canonical signature is `value: T` (current state, flows down) and `onValueChange: (T) -> Unit` (events, flow up). This is unidirectional data flow (UDF): data flows down, events flow up. Benefits: a single source of truth, reusability, testability, and the ability to share one state between composables. (b) describes memoization via `remember`, not hoisting. (c) is wrong — Compose does not lift state into a `ViewModel` by itself; the developer chooses where state lives. (d) — a global singleton is an antipattern that contradicts explicit local ownership of state."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "// Stateless, hoisted\n@Composable\nfun NameField(value: String, onValueChange: (String) -> Unit) {\n    TextField(value = value, onValueChange = onValueChange)\n}\n\n// Stateful caller owns the state\n@Composable\nfun Screen() {\n    var name by remember { mutableStateOf(\"\") }\n    NameField(value = name, onValueChange = { name = it })\n}"
+    },
+    "refs": [
+      {
+        "title": "State hoisting",
+        "url": "https://developer.android.com/develop/ui/compose/state-hoisting"
+      }
+    ]
+  },
+  {
+    "id": "cmp-state-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Зачем нужен `derivedStateOf` и в каком случае его применение оправдано?",
+      "en": "What is `derivedStateOf` for, and when is its use justified?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Когда одно или несколько часто меняющихся state-объектов нужно преобразовать в производное значение, которое меняется реже: `derivedStateOf` уведомляет читателей только при изменении самого результата, отсекая лишние рекомпозиции.",
+          "en": "When one or more frequently changing state objects must be transformed into a derived value that changes less often: `derivedStateOf` notifies readers only when the result itself changes, filtering out unnecessary recompositions."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Чтобы выполнять корутины в ответ на изменение состояния, как замена `LaunchedEffect`.",
+          "en": "To run coroutines in response to state changes, as a replacement for `LaunchedEffect`."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Чтобы сделать любое обычное `val`-значение наблюдаемым без `mutableStateOf`.",
+          "en": "To make any plain `val` value observable without `mutableStateOf`."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Чтобы кэшировать результат сетевого запроса между рекомпозициями.",
+          "en": "To cache the result of a network request across recompositions."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`derivedStateOf` создаёт `State`, вычисляемый из других snapshot-state. Главное преимущество — фильтрация: читатели рекомпозируются только когда меняется итоговый результат, а не каждый раз при изменении входных state. Классический пример: `val showButton by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }` — `firstVisibleItemIndex` меняется при каждом изменении первого видимого элемента при скролле, но булев результат меняется редко. Если же выходное значение меняется так же часто, как входное, `derivedStateOf` лишь добавляет накладные расходы — тогда достаточно прямого вычисления в теле композабла. (b) неверен — это задача `LaunchedEffect`/`snapshotFlow`. (c) неверен — наблюдаемость даёт `mutableStateOf`, а не `derivedStateOf`. (d) неверен — кэширование запросов это `produceState`/`remember(key)`.",
+      "en": "`derivedStateOf` creates a `State` computed from other snapshot state. Its main benefit is filtering: readers recompose only when the resulting value changes, not every time an input state changes. Classic example: `val showButton by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }` — `firstVisibleItemIndex` changes whenever the first visible item changes during scrolling, but the boolean result changes rarely. If the output changes as often as the input, `derivedStateOf` only adds overhead — a direct computation in the composable body suffices. (b) is wrong — that is `LaunchedEffect`/`snapshotFlow`. (c) is wrong — observability comes from `mutableStateOf`, not `derivedStateOf`. (d) is wrong — caching requests is `produceState`/`remember(key)`."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "@Composable\nfun ScrollToTop(listState: LazyListState) {\n    val showButton by remember {\n        derivedStateOf { listState.firstVisibleItemIndex > 0 }\n    }\n    if (showButton) { /* ... show FAB ... */ }\n}"
+    },
+    "refs": [
+      {
+        "title": "Side-effects in Compose: derivedStateOf",
+        "url": "https://developer.android.com/develop/ui/compose/side-effects#derivedstateof"
+      }
+    ]
+  },
+  {
+    "id": "cmp-state-4",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Композабл наблюдает за `count` (тип `Int` из `mutableStateOf`) внутри `LaunchedEffect(Unit) { ... }`, который читает `count` после задержки. Почему корутина может увидеть устаревшее значение и как `rememberUpdatedState` это решает?",
+      "en": "A composable observes `count` (an `Int` from `mutableStateOf`) inside `LaunchedEffect(Unit) { ... }`, which reads `count` after a delay. Why might the coroutine see a stale value, and how does `rememberUpdatedState` solve it?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "С ключом `Unit` корутина запускается один раз и захватывает `count` по значению на момент старта; `rememberUpdatedState(count)` оборачивает его в `State`, который обновляется при каждой рекомпозиции, поэтому корутина читает актуальное значение, не перезапускаясь.",
+          "en": "With key `Unit` the coroutine starts once and captures `count` by its value at launch time; `rememberUpdatedState(count)` wraps it in a `State` that updates on every recomposition, so the coroutine reads the current value without restarting."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Проблема в том, что `LaunchedEffect` всегда перезапускается; `rememberUpdatedState` его останавливает.",
+          "en": "The issue is that `LaunchedEffect` always restarts; `rememberUpdatedState` stops it from restarting."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`count` теряется из-за смены конфигурации; `rememberUpdatedState` сохраняет его в `Bundle`.",
+          "en": "`count` is lost due to a configuration change; `rememberUpdatedState` saves it to a `Bundle`."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Корутина видит устаревшее значение из-за гонки потоков; `rememberUpdatedState` добавляет `synchronized`-блокировку.",
+          "en": "The coroutine sees a stale value because of a thread race; `rememberUpdatedState` adds a `synchronized` lock."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Ключ `Unit` означает, что блок `LaunchedEffect` запускается один раз и не перезапускается при рекомпозиции. Лямбда захватывает `count` как обычную переменную (по значению на момент создания корутины), поэтому отложенное чтение видит «замороженное» значение. `rememberUpdatedState(count)` создаёт `State`, чьё `.value` переписывается при каждой рекомпозиции на свежий `count`; читая `currentCount` (через делегат `by`) внутри долгоживущей корутины, вы всегда получаете последнее значение — без перезапуска эффекта. Это типичный приём для колбэков и таймаутов, которые не должны рестартовать. (b) неверен — `LaunchedEffect(Unit)` как раз не перезапускается. (c) — это про `rememberSaveable`, а не `rememberUpdatedState`. (d) неверен — проблема в захвате значения, а не в потоковой гонке; блокировок здесь нет.",
+      "en": "Key `Unit` means the `LaunchedEffect` block runs once and does not restart on recomposition. The lambda captures `count` as an ordinary variable (by its value at coroutine creation), so a delayed read sees a 'frozen' value. `rememberUpdatedState(count)` creates a `State` whose `.value` is rewritten to the fresh `count` on every recomposition; reading `currentCount` (via the `by` delegate) inside the long-lived coroutine always yields the latest value — without restarting the effect. This is the standard technique for callbacks and timeouts that must not restart. (b) is wrong — `LaunchedEffect(Unit)` precisely does not restart. (c) describes `rememberSaveable`, not `rememberUpdatedState`. (d) is wrong — the issue is value capture, not a thread race; there are no locks involved."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "@Composable\nfun TimedToast(count: Int) {\n    val currentCount by rememberUpdatedState(count)\n    LaunchedEffect(Unit) {\n        delay(3_000)\n        // Reads the LATEST count, not the value at launch\n        println(\"count is now $currentCount\")\n    }\n}"
+    },
+    "refs": [
+      {
+        "title": "Side-effects: rememberUpdatedState",
+        "url": "https://developer.android.com/develop/ui/compose/side-effects#rememberupdatedstate"
+      }
+    ]
+  },
+  {
+    "id": "cmp-state-5",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Какие утверждения о стабильности (stability) и пропускаемости (skippability) композаблов в Compose верны? (выберите все подходящие)",
+      "en": "Which statements about stability and skippability of composables in Compose are correct? (select all that apply)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Компилятор Compose может пропустить рекомпозицию композабла, если все его параметры стабильны и их значения по `equals` не изменились.",
+          "en": "The Compose compiler can skip a composable's recomposition if all its parameters are stable and their values are unchanged by `equals`."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`List<T>` из стандартной библиотеки считается нестабильным типом, потому что его реализация может быть мутабельной; для стабильности используют `ImmutableList`/`@Immutable` или `@Stable`.",
+          "en": "Standard-library `List<T>` is treated as unstable because its implementation could be mutable; for stability use `ImmutableList`/`@Immutable` or `@Stable`."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Лямбда, не захватывающая нестабильных переменных, может быть запомнена компилятором и не нарушает пропускаемость; захватывающая нестабильное состояние — может нарушать.",
+          "en": "A lambda that captures no unstable variables can be remembered by the compiler and does not break skippability; one capturing unstable state may break it."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Любой `data class` автоматически стабилен независимо от типов его полей.",
+          "en": "Any `data class` is automatically stable regardless of the types of its fields."
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": {
+      "ru": "(a) верно — пропуск (skipping) возможен, только когда все параметры стабильны и компилятор может сравнить их через `equals`; если хоть один нестабилен, композабл считается restartable, но non-skippable. (b) верно — `List`, `Map`, `Set` из kotlin-stdlib — интерфейсы, чья реализация теоретически мутабельна, поэтому компилятор маркирует их как unstable; решения: kotlinx-collections-immutable, аннотации `@Immutable`/`@Stable`, либо конфигурация stability. (c) верно — Compose-компилятор автоматически запоминает лямбды без захвата нестабильного состояния; захват нестабильного значения создаёт нестабильный параметр. (d) неверно — `data class` стабилен, только если ВСЕ его поля стабильны (`val` стабильных типов); поле типа `List` или `var` нестабильного типа делает класс нестабильным. Стабильность выводится рекурсивно по полям.",
+      "en": "(a) is correct — skipping is possible only when all parameters are stable and the compiler can compare them via `equals`; if even one is unstable, the composable is restartable but non-skippable. (b) is correct — kotlin-stdlib `List`/`Map`/`Set` are interfaces whose implementation could be mutable, so the compiler marks them unstable; fixes: kotlinx-collections-immutable, `@Immutable`/`@Stable` annotations, or stability configuration. (c) is correct — the Compose compiler auto-remembers lambdas that capture no unstable state; capturing unstable values yields an unstable parameter. (d) is wrong — a `data class` is stable only if ALL its fields are stable (`val`s of stable types); a `List` field or a `var` of an unstable type makes it unstable. Stability is inferred recursively over fields."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "// Unstable: List field, so the class is inferred unstable\ndata class UiState(val items: List<String>)\n\n// Stable: explicit immutability contract\n@Immutable\ndata class UiStateStable(val items: ImmutableList<String>)"
+    },
+    "refs": [
+      {
+        "title": "Stability in Compose",
+        "url": "https://developer.android.com/develop/ui/compose/performance/stability"
+      }
+    ]
+  },
+  {
+    "id": "cmp-state-6",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Что такое recomposition scope (область рекомпозиции) и почему чтение state именно внутри `Text(...)` иногда позволяет Compose рекомпозировать только этот `Text`, а не всю функцию?",
+      "en": "What is a recomposition scope, and why does reading state directly inside `Text(...)` sometimes let Compose recompose only that `Text` rather than the whole function?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Compose отслеживает чтения snapshot-state и инвалидирует ближайшую охватывающую restartable-группу (scope), которая прочитала это state; чем ближе чтение к листу дерева, тем меньшую область придётся перезапустить.",
+          "en": "Compose tracks snapshot-state reads and invalidates the nearest enclosing restartable group (scope) that read that state; the closer the read is to a leaf, the smaller the region that must restart."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`Text` особенный: он единственный композабл, способный рекомпозироваться независимо.",
+          "en": "`Text` is special: it is the only composable able to recompose independently."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Compose всегда рекомпозирует всё дерево целиком, область рекомпозиции — это просто метафора.",
+          "en": "Compose always recomposes the whole tree; recomposition scope is just a metaphor."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Область рекомпозиции определяется аннотацией `@Composable`, и каждая `@Composable`-функция всегда является отдельным scope, который нельзя укрупнить или раздробить.",
+          "en": "A recomposition scope is defined by the `@Composable` annotation, and every `@Composable` function is always exactly one immutable scope that cannot be widened or split."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Recomposition scope — это restartable-группа, которую Compose-компилятор создаёт вокруг кода и которую можно перезапустить изолированно. Во время выполнения runtime записывает, какие snapshot-state прочитала каждая область. При изменении state инвалидируется ближайший охватывающий scope, читавший это state, и перезапускается только он. Поэтому если значение читается внутри `Text(text = state.value)` (а `Text` — обычный, не inline композабл, образующий собственную restartable-область), перезапустится меньший участок, чем вся внешняя функция. Практический приём — выносить чтение state как можно «ниже» по дереву или передавать его лямбдой, чтобы сузить область. (b) неверно — `Text` не уникален. (c) неверно — Compose именно избегает перерисовки всего дерева. (d) неверно — не каждая `@Composable` создаёт restartable scope (например, inline-функции вроде `Column`/`Row` не образуют отдельной области), и границы scope определяются компилятором, а не одной лишь аннотацией.",
+      "en": "A recomposition scope is a restartable group the Compose compiler emits around code, which can be restarted in isolation. At runtime the runtime records which snapshot states each scope read. When a state changes, the nearest enclosing scope that read it is invalidated and only that scope restarts. So if a value is read inside `Text(text = state.value)` (and `Text` is an ordinary, non-inline composable forming its own restartable scope), a smaller region restarts than the whole enclosing function. A practical technique is to push state reads as far 'down' the tree as possible, or pass them via a lambda, to narrow the scope. (b) is wrong — `Text` is not unique. (c) is wrong — Compose specifically avoids recomposing the whole tree. (d) is wrong — not every `@Composable` creates a restartable scope (e.g. inline composables like `Column`/`Row` do not form their own), and scope boundaries are decided by the compiler, not by the annotation alone."
+    },
+    "code": null,
+    "refs": [
+      {
+        "title": "Lifecycle of composables / recomposition",
+        "url": "https://developer.android.com/develop/ui/compose/lifecycle"
+      }
+    ]
+  },
+  {
+    "id": "cmp-state-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "В `LazyColumn` элементы — это динамический список, который может переупорядочиваться, и каждый item владеет локальным `remember { mutableStateOf(...) }`. Какова роль параметра `key` в `items(list, key = { it.id })` и что произойдёт без него при перестановке/удалении элементов?",
+      "en": "In a `LazyColumn` the items are a dynamic list that can reorder, and each item owns a local `remember { mutableStateOf(...) }`. What is the role of the `key` parameter in `items(list, key = { it.id })`, and what happens without it when items are reordered/removed?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`key` даёт стабильную идентичность позиции в композиции, привязывая её к данным; без него идентичность определяется индексом, и при перестановке/удалении remember-состояние «съезжает» на соседние элементы, а также страдает корректность анимаций и сохранения состояния.",
+          "en": "`key` gives a composition position a stable identity tied to the data; without it identity is positional (by index), so on reorder/removal the remembered state 'shifts' onto neighbouring items, and animations and state preservation also break."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`key` нужен только для производительности и никак не влияет на сохранение состояния элементов.",
+          "en": "`key` is only about performance and has no effect on item state preservation."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`key` заставляет Compose хранить состояние всех элементов в `Bundle`, переживая смерть процесса автоматически.",
+          "en": "`key` makes Compose store every item's state in a `Bundle`, surviving process death automatically."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`key` отключает рекомпозицию элементов, превращая их в статические.",
+          "en": "`key` disables recomposition of items, turning them static."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "В Compose состояние, созданное через `remember`, привязано к позиции в дереве композиции. По умолчанию в `LazyColumn` идентичность позиции — это индекс. Если список переупорядочивается или из середины удаляется элемент, индексы сдвигаются, и runtime сопоставляет старое remember-состояние с другим (соседним) элементом данных — состояние «съезжает». Указав `key = { it.id }`, вы задаёте стабильный ключ, и Compose переносит соответствующую группу композиции вместе с её remember-состоянием. Это также важно для корректных item-анимаций (`Modifier.animateItem`) и для восстановления `rememberSaveable`. (b) неверно — влияние на состояние ключевое, не только на перфоманс. (c) неверно — сам по себе `key` не сохраняет состояние в `Bundle`; за это отвечает `rememberSaveable`. (d) неверно — `key` не отключает рекомпозицию.",
+      "en": "In Compose, state created via `remember` is bound to a position in the composition tree. By default in a `LazyColumn` a position's identity is its index. If the list reorders or an item is removed from the middle, indices shift and the runtime matches old remembered state to a different (neighbouring) data item — the state 'shifts'. Providing `key = { it.id }` assigns a stable key, and Compose moves the corresponding composition group along with its remembered state. This is also important for correct item animations (`Modifier.animateItem`) and `rememberSaveable` restoration. (b) is wrong — the effect on state is central, not just performance. (c) is wrong — `key` alone does not store state in a `Bundle`; that is `rememberSaveable`'s job. (d) is wrong — `key` does not disable recomposition."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "LazyColumn {\n    items(items = rows, key = { it.id }) { row ->\n        // Bound to row.id, not the index, so it follows the item\n        var expanded by remember { mutableStateOf(false) }\n        RowItem(row, expanded, onToggle = { expanded = !expanded })\n    }\n}"
+    },
+    "refs": [
+      {
+        "title": "Lists and grids: item keys",
+        "url": "https://developer.android.com/develop/ui/compose/lists#item-keys"
+      }
+    ]
+  },
+  {
+    "id": "cmp-state-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Нужно подписаться на колбэки внешнего API (например, `LocationManager`) на время присутствия композабла в композиции и обязательно отписаться при его удалении или смене параметров подписки. Какой side-effect API подходит и почему НЕ `SideEffect` или `LaunchedEffect`?",
+      "en": "You need to subscribe to an external API's callbacks (e.g. `LocationManager`) while a composable is in the composition and must unsubscribe when it leaves or the subscription parameters change. Which side-effect API fits, and why NOT `SideEffect` or `LaunchedEffect`?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`DisposableEffect(key)` — он выполняет регистрацию и возвращает блок `onDispose { }` для очистки, который вызывается при выходе из композиции или смене ключа; `SideEffect` не даёт очистки, а `LaunchedEffect` предназначен для suspend-работы, а не для парной подписки/отписки на не-suspend колбэках.",
+          "en": "`DisposableEffect(key)` — it performs registration and returns an `onDispose { }` cleanup block invoked when leaving the composition or when the key changes; `SideEffect` offers no cleanup, and `LaunchedEffect` is for suspend work, not for paired subscribe/unsubscribe on non-suspend callbacks."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`SideEffect` — он гарантированно вызывается один раз и сам отпишется при удалении композабла.",
+          "en": "`SideEffect` — it is guaranteed to run once and will unsubscribe itself when the composable is removed."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "`produceState` — он создан специально для регистрации listener'ов с гарантированной отпиской через try/finally вместо `onDispose`.",
+          "en": "`produceState` — it is purpose-built for registering listeners with guaranteed unsubscription via try/finally instead of `onDispose`."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "`rememberCoroutineScope` — нужно запустить корутину в его scope и отписаться в `finally`, это эквивалентно `DisposableEffect`.",
+          "en": "`rememberCoroutineScope` — launch a coroutine in its scope and unsubscribe in `finally`; this is equivalent to `DisposableEffect`."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`DisposableEffect(key)` создан именно для эффектов с очисткой: тело выполняется при входе в композицию (или при смене ключа), и обязано вернуть `onDispose { }`, который вызовется при выходе из композиции или перед повторным запуском из-за смены ключа. Это идеальный паттерн «подписался — отписался» для не-suspend колбэков (`addListener`/`removeListener`). `SideEffect` (b) — это просто публикация Compose-состояния во внешний не-Compose мир после каждой успешной композиции; у него нет фазы очистки, и он не «отписывается сам». `LaunchedEffect` рассчитан на suspend-корутины; отписку пришлось бы городить через `try/finally` при отмене, что менее прямолинейно. `produceState` (c) тоже про асинхронное получение значения в `State`; хотя у него есть `awaitDispose`, формулировка про «вместо onDispose» вводит в заблуждение, и для чистой подписки канонический выбор — `DisposableEffect`. `rememberCoroutineScope` (d) даёт scope для запуска корутин из колбэков (например, по клику), но не управляет парной очисткой по жизненному циклу композиции и не эквивалентен `DisposableEffect`.",
+      "en": "`DisposableEffect(key)` is built for effects that need cleanup: the body runs on entering the composition (or on key change) and must return `onDispose { }`, which runs when the composable leaves the composition or before re-running due to a key change. This is the ideal subscribe/unsubscribe pattern for non-suspend callbacks (`addListener`/`removeListener`). `SideEffect` (b) merely publishes Compose state to the non-Compose world after each successful composition; it has no cleanup phase and does not 'unsubscribe itself'. `LaunchedEffect` targets suspend coroutines; unsubscription would have to be bolted on via `try/finally` on cancellation, which is less direct. `produceState` (c) is about asynchronously producing a `State`; although it has `awaitDispose`, the 'instead of onDispose' wording is misleading, and for a pure subscription the canonical choice is `DisposableEffect`. `rememberCoroutineScope` (d) gives a scope to launch coroutines from callbacks (e.g. on click) but does not manage paired lifecycle cleanup and is not equivalent to `DisposableEffect`."
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "@Composable\nfun LocationUpdates(manager: LocationManager, provider: String) {\n    DisposableEffect(provider) {\n        val listener = LocationListener { /* handle */ }\n        manager.requestLocationUpdates(provider, 1000L, 0f, listener)\n        onDispose { manager.removeUpdates(listener) }\n    }\n}"
+    },
+    "refs": [
+      {
+        "title": "Side-effects: DisposableEffect",
+        "url": "https://developer.android.com/develop/ui/compose/side-effects#disposableeffect"
+      }
+    ]
+  },
+  {
+    "id": "cmp-ui-1",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Каковы три основные фазы рендеринга кадра в Jetpack Compose и в каком порядке они выполняются?",
+      "en": "What are the three main phases Jetpack Compose runs to render a frame, and in what order?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Inflate -> Measure -> Draw",
+          "en": "Inflate -> Measure -> Draw"
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Composition -> Layout -> Drawing",
+          "en": "Composition -> Layout -> Drawing"
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Recomposition -> Render -> Commit",
+          "en": "Recomposition -> Render -> Commit"
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Measure -> Layout -> Composition",
+          "en": "Measure -> Layout -> Composition"
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Compose проходит три фазы строго в порядке **Composition -> Layout -> Drawing**.\n\n- **Composition** («что показывать»): выполняются `@Composable`-функции, строится/обновляется дерево узлов (UI tree).\n- **Layout** («где разместить»): для каждого узла — measure (узел измеряет детей и выбирает свой размер) и placement (расставляет детей). Это однопроходный алгоритм, в отличие от многопроходного у View.\n- **Drawing** («как нарисовать»): узлы отрисовываются на Canvas.\n\nВариант **a** описывает классическую систему View (`inflate` из XML), которой в Compose нет. **d** переставляет фазы местами: Composition всегда первая. **c** придумывает несуществующие фазы. Понимание порядка фаз важно: чтение состояния можно отложить в более позднюю фазу (например, в lambda-модификаторах вроде `offset { }` или `drawBehind { }`), чтобы пропустить дорогую рекомпозицию.",
+      "en": "Compose runs three phases strictly in order: **Composition -> Layout -> Drawing**.\n\n- **Composition** (\"what to show\"): `@Composable` functions execute and build/update the UI tree of nodes.\n- **Layout** (\"where to place\"): each node measures its children and chooses its own size, then places children. It's a single-pass algorithm, unlike the multi-pass View system.\n- **Drawing** (\"how to render\"): nodes draw onto the Canvas.\n\nOption **a** describes the classic View system (`inflate` from XML), which Compose doesn't use. **d** reorders the phases — Composition is always first. **c** invents phases that don't exist. Knowing the order matters: you can defer a state read into a later phase (e.g. lambda modifiers like `offset { }` or `drawBehind { }`) to skip an expensive recomposition."
+    },
+    "refs": [
+      {
+        "title": "Jetpack Compose phases",
+        "url": "https://developer.android.com/develop/ui/compose/phases"
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "cmp-ui-2",
+    "difficulty": "junior",
+    "type": "single",
+    "q": {
+      "ru": "Чем отличается результат двух цепочек модификаторов ниже?",
+      "en": "How does the result of the two modifier chains below differ?"
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "// A\nBox(\n    Modifier\n        .padding(16.dp)\n        .background(Color.Red)\n)\n// B\nBox(\n    Modifier\n        .background(Color.Red)\n        .padding(16.dp)\n)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Результат идентичен: порядок модификаторов не влияет на отрисовку.",
+          "en": "Identical result: modifier order does not affect rendering."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "В A отступ снаружи красной области (фон меньше), в B отступ внутри (фон занимает всю область, включая место под отступ).",
+          "en": "In A the padding is outside the red area (smaller background), in B the padding is inside (background fills the whole area, including the padding space)."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "В A фон вообще не применится, потому что padding стоит первым.",
+          "en": "In A the background won't apply at all because padding comes first."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "В B возникнет ошибка компиляции: background нельзя ставить перед padding.",
+          "en": "B causes a compile error: background cannot precede padding."
+        }
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": {
+      "ru": "Модификаторы применяются в порядке цепочки, и каждый оборачивает следующий. Размерные/layout-модификаторы влияют на то, какое пространство получит идущий ниже модификатор.\n\nВ **A** (`padding` -> `background`) сначала «съедается» 16.dp по краям, и красный фон рисуется только во внутренней, уменьшенной области — отступ выглядит снаружи фона.\n\nВ **B** (`background` -> `padding`) фон применяется к полному размеру Box, а padding добавляется уже после — отступ оказывается внутри красной области (контент будет смещён внутрь, но фон закрашен целиком).\n\nПоэтому **a** неверен — порядок критичен. **c** ошибочен: фон применится в любом случае, просто к другой области. **d** ложен: компилятор не накладывает ограничений на порядок — это обычные вызовы функций-расширений, возвращающие новый `Modifier`.",
+      "en": "Modifiers apply in chain order, each wrapping the next. Sizing/layout modifiers change how much space the following modifier receives.\n\nIn **A** (`padding` -> `background`), 16.dp is consumed at the edges first, so the red background only paints the inner, shrunken area — the padding appears outside the background.\n\nIn **B** (`background` -> `padding`), the background applies to the full Box size, and padding is added afterward — the padding ends up inside the red area (content is inset, but the whole box is painted red).\n\nSo **a** is wrong — order is critical. **c** is wrong: the background applies either way, just to a different region. **d** is false: the compiler imposes no ordering constraint — these are plain extension-function calls returning a new `Modifier`."
+    },
+    "refs": [
+      {
+        "title": "Compose modifiers",
+        "url": "https://developer.android.com/develop/ui/compose/modifiers"
+      }
+    ]
+  },
+  {
+    "id": "cmp-ui-3",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Почему в коде ниже стоит предпочесть `Modifier.offset { IntOffset(animatedX.value.roundToInt(), 0) }` варианту `Modifier.offset(x = animatedX.value.dp)` при анимации позиции?",
+      "en": "Why should you prefer `Modifier.offset { IntOffset(animatedX.value.roundToInt(), 0) }` over `Modifier.offset(x = animatedX.value.dp)` when animating position?"
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "val animatedX = animateFloatAsState(if (toggled) 200f else 0f)\n\n// Reads state inside the layout lambda — defers the read to the Layout phase\nBox(Modifier.offset { IntOffset(animatedX.value.roundToInt(), 0) })\n\n// Reads state in Composition — value-based overload\nBox(Modifier.offset(x = animatedX.value.dp))"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Lambda-версия читает состояние в фазе Layout, поэтому при каждом кадре анимации пропускается Composition — меняется только позиция.",
+          "en": "The lambda version reads state in the Layout phase, so each animation frame skips Composition — only the placement changes."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Lambda-версия кэширует значение и не обновляется при изменении состояния, экономя память.",
+          "en": "The lambda version caches the value and does not update on state change, saving memory."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Версия с `.dp` вызывает утечку памяти, поэтому её нельзя использовать.",
+          "en": "The `.dp` version leaks memory, so it must never be used."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Разницы в производительности нет; lambda-версия лишь короче по синтаксису.",
+          "en": "There is no performance difference; the lambda version is just shorter syntax."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Это классический приём «deferring reads» (отложенное чтение состояния).\n\nValue-перегрузка `offset(x = ...)` читает `animatedX.value` **в фазе Composition** (значение вычисляется как аргумент при вызове composable). Любое изменение состояния, прочитанного в Composition, инвалидирует и запускает рекомпозицию — а это самая дорогая фаза. Для анимации, идущей каждый кадр, это расточительно.\n\nLambda-перегрузка `offset { IntOffset(...) }` принимает функцию, которая выполняется **в фазе Layout** (на этапе placement). Чтение состояния происходит там же, поэтому при смене значения инвалидируется только Layout/Placement — Composition пропускается целиком. Это и есть выигрыш.\n\n**b** неверно: lambda как раз перечитывает состояние каждый кадр. **c** — выдумка, утечки нет. **d** игнорирует ключевое различие фаз. Тот же принцип работает для `graphicsLayer { }` и `drawBehind { }` — читать меняющееся состояние внутри lambda, а не как аргумент.",
+      "en": "This is the classic \"deferring reads\" technique.\n\nThe value overload `offset(x = ...)` reads `animatedX.value` **in the Composition phase** (the value is computed as an argument when the composable is invoked). Any state read in Composition invalidates and triggers recomposition — the most expensive phase. For a per-frame animation that's wasteful.\n\nThe lambda overload `offset { IntOffset(...) }` takes a function that runs **in the Layout phase** (at placement). The state read happens there, so a value change invalidates only Layout/Placement — Composition is skipped entirely. That's the win.\n\n**b** is wrong: the lambda re-reads state every frame. **c** is fabricated — there's no leak. **d** ignores the key phase difference. The same principle applies to `graphicsLayer { }` and `drawBehind { }` — read changing state inside the lambda, not as an argument."
+    },
+    "refs": [
+      {
+        "title": "Compose performance best practices",
+        "url": "https://developer.android.com/develop/ui/compose/performance/bestpractices"
+      }
+    ]
+  },
+  {
+    "id": "cmp-ui-4",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "В LazyColumn выводится список элементов, который можно переупорядочивать и удалять. Что произойдёт, если НЕ задать стабильный `key` в `items(...)`?",
+      "en": "A LazyColumn shows a reorderable, deletable list. What happens if you do NOT provide a stable `key` in `items(...)`?"
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "LazyColumn {\n    items(users, key = { it.id }) { user ->\n        UserRow(user)\n    }\n}\n// vs. items(users) { user -> UserRow(user) }  // no key\n"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Без key Compose использует позицию элемента как идентификатор: при вставке/перемещении/удалении состояние (и анимации) привязываются к индексу, а не к элементу, что ломает сохранение состояния и item-анимации.",
+          "en": "Without a key, Compose uses item position as the identity: on insert/move/delete, state (and animations) bind to the index rather than the item, breaking state preservation and item animations."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Без key список вообще не отрисуется — key обязателен в LazyColumn.",
+          "en": "Without a key the list won't render at all — a key is mandatory in LazyColumn."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Без key каждый элемент будет рекомпозироваться при любом скролле, что вызывает заметные подтормаживания именно из-за отсутствия key.",
+          "en": "Without a key every item recomposes on any scroll, causing jank solely due to the missing key."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Без key Compose автоматически использует `hashCode()` элемента как стабильный ключ.",
+          "en": "Without a key Compose automatically uses the item's `hashCode()` as a stable key."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "По умолчанию `LazyColumn` идентифицирует элементы **по их позиции (индексу)** в списке. Это работает, пока порядок и состав не меняются. Но при вставке/удалении/перемещении позиционная идентичность приводит к тому, что внутреннее состояние (`remember`, `rememberSaveable`, состояние скролла внутри строки) и item-анимации (`Modifier.animateItem()`) «съезжают»: состояние, привязанное к индексу 2, после удаления элемента достанется уже другому объекту.\n\nЗадавая `key = { it.id }`, вы привязываете идентичность к самому элементу — Compose правильно сопоставляет, переносит и анимирует строки.\n\n**b** неверно: без key список прекрасно отрисуется, просто с позиционной идентичностью. **c** — частая путаница: проблема key не про «рекомпозицию на каждый скролл», а про корректность сопоставления состояния; неверный key скорее ломает анимации, чем создаёт лишние рекомпозиции при скролле. **d** ложно: автоматического `hashCode()` нет — без явного key используется позиция.",
+      "en": "By default `LazyColumn` identifies items **by their position (index)**. That's fine while order and contents are stable. But on insert/delete/move, positional identity makes internal state (`remember`, `rememberSaveable`, a row's own scroll state) and item animations (`Modifier.animateItem()`) misalign: state bound to index 2 ends up applied to a different object after a deletion.\n\nProviding `key = { it.id }` ties identity to the item itself, so Compose correctly matches, moves, and animates rows.\n\n**b** is wrong: without a key the list renders fine, just with positional identity. **c** is a common confusion — keys aren't about \"recompose on every scroll\"; they're about correct state matching, and a missing/wrong key breaks animations more than it causes scroll-time recompositions. **d** is false: there's no automatic `hashCode()` fallback — position is used when no key is given."
+    },
+    "refs": [
+      {
+        "title": "Lists and grids in Compose",
+        "url": "https://developer.android.com/develop/ui/compose/lists"
+      }
+    ]
+  },
+  {
+    "id": "cmp-ui-5",
+    "difficulty": "middle",
+    "type": "multiple",
+    "q": {
+      "ru": "Какие из утверждений о `CompositionLocal` и `MaterialTheme` верны? (выберите все подходящие)",
+      "en": "Which statements about `CompositionLocal` and `MaterialTheme` are correct? (select all that apply)"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "`MaterialTheme` предоставляет `colorScheme`, `typography` и `shapes` через CompositionLocal-объекты, доступные потомкам неявно.",
+          "en": "`MaterialTheme` provides `colorScheme`, `typography`, and `shapes` via CompositionLocals that descendants read implicitly."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "`compositionLocalOf` запускает рекомпозицию только тех читателей, которые реально читают изменившееся значение; `staticCompositionLocalOf` при смене значения рекомпозирует всё поддерево провайдера.",
+          "en": "`compositionLocalOf` recomposes only the readers that actually read the changed value; `staticCompositionLocalOf` recomposes the entire provider subtree when its value changes."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Значение CompositionLocal видно во всём приложении глобально, независимо от того, под каким `CompositionLocalProvider` находится читатель.",
+          "en": "A CompositionLocal's value is visible globally across the app, regardless of which `CompositionLocalProvider` the reader sits under."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Чтение `CompositionLocal` без объемлющего провайдера приводит к использованию значения по умолчанию (заданного при создании) или к ошибке, если значение по умолчанию не задано.",
+          "en": "Reading a `CompositionLocal` with no enclosing provider uses the default value (given at creation), or throws if no default was provided."
+        }
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": {
+      "ru": "**a — верно.** `MaterialTheme` оборачивает дерево и предоставляет `MaterialTheme.colorScheme/typography/shapes` через CompositionLocal, поэтому компоненты (`Text`, `Button`) читают тему неявно, без проброса параметров.\n\n**b — верно.** Это ключевое различие. `compositionLocalOf` отслеживает чтения и инвалидирует точечно только реальных читателей. `staticCompositionLocalOf` не отслеживает чтения (значение «вшивается» в код при композиции), поэтому при смене значения рекомпозируется всё поддерево, где оно предоставлено. Static дешевле, если значение почти не меняется.\n\n**d — верно.** `compositionLocalOf { default }` / `staticCompositionLocalOf { ... }` задают фабрику значения по умолчанию; если её сделать бросающей исключение (частый паттерн `error(\"No X provided\")`), чтение без провайдера упадёт.\n\n**c — неверно.** Область видимости CompositionLocal — поддерево, ограниченное `CompositionLocalProvider`; это не глобальная переменная, и значение зависит от ближайшего провайдера вверх по дереву.",
+      "en": "**a — correct.** `MaterialTheme` wraps the tree and provides `MaterialTheme.colorScheme/typography/shapes` via CompositionLocals, so components (`Text`, `Button`) read the theme implicitly without parameter threading.\n\n**b — correct.** This is the key distinction. `compositionLocalOf` tracks reads and invalidates only the actual readers. `staticCompositionLocalOf` does not track reads (the value is inlined at composition), so any change recomposes the whole subtree where it's provided. Static is cheaper when the value rarely changes.\n\n**d — correct.** `compositionLocalOf { default }` / `staticCompositionLocalOf { ... }` define a default-value factory; if you make it throw (the common `error(\"No X provided\")` pattern), reading without a provider crashes.\n\n**c — wrong.** A CompositionLocal's scope is the subtree bounded by `CompositionLocalProvider`; it's not a global, and the value depends on the nearest provider up the tree."
+    },
+    "refs": [
+      {
+        "title": "Locally scoped data with CompositionLocal",
+        "url": "https://developer.android.com/develop/ui/compose/compositionlocal"
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "cmp-ui-6",
+    "difficulty": "middle",
+    "type": "single",
+    "q": {
+      "ru": "Вы пишете кастомный layout-модификатор. Что произойдёт, если внутри `measure` дважды вызвать `measurable.measure(constraints)` для одного и того же measurable?",
+      "en": "You're writing a custom layout modifier. What happens if you call `measurable.measure(constraints)` twice on the same measurable inside `measure`?"
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "Modifier.layout { measurable, constraints ->\n    val placeable = measurable.measure(constraints)\n    // val again = measurable.measure(constraints) // <-- ?\n    layout(placeable.width, placeable.height) {\n        placeable.place(0, 0)\n    }\n}"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Будет выброшено исключение: в Compose каждый child можно измерять только один раз за проход (single measurement pass).",
+          "en": "It throws: in Compose each child may be measured only once per layout pass (single measurement pass)."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Ничего страшного — второй вызов просто вернёт тот же закэшированный Placeable бесплатно.",
+          "en": "No problem — the second call just returns the same cached Placeable for free."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Измерение удвоит итоговый размер элемента.",
+          "en": "The measurement doubles the element's final size."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Второй вызов измеряет другого, автоматически созданного потомка.",
+          "en": "The second call measures a different, auto-generated child."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "Compose использует **однопроходную систему измерений**: в рамках одного layout-прохода каждый measurable можно измерить ровно один раз. Повторный вызов `measurable.measure(...)` бросает `IllegalStateException`. Это правило — фундамент производительности Compose: оно гарантирует линейную сложность измерений и исключает экспоненциальные «measure-штормы», которые возможны в старой системе View с несколькими проходами.\n\nЕсли вам действительно нужна информация о размерах до окончательного измерения (например, измерить с разными constraints), используйте **intrinsic measurements** (`minIntrinsicWidth`, `maxIntrinsicHeight` и т. д.) или `SubcomposeLayout`, который позволяет сабкомпозировать и измерять контент в зависимости от результатов измерения другого.\n\n**b** неверно: кэширования повторного `measure` нет, будет краш. **c** и **d** — выдумки: размер не удваивается и новых потомков не появляется. Именно поэтому для зависимых измерений существуют отдельные механизмы (intrinsics / SubcomposeLayout).",
+      "en": "Compose uses a **single measurement pass**: within one layout pass each measurable may be measured exactly once. Calling `measurable.measure(...)` again throws `IllegalStateException`. This rule underpins Compose's performance: it guarantees linear measurement cost and prevents the exponential \"measure storms\" possible in the old multi-pass View system.\n\nIf you genuinely need size info before final measurement (e.g. measuring under different constraints), use **intrinsic measurements** (`minIntrinsicWidth`, `maxIntrinsicHeight`, etc.) or `SubcomposeLayout`, which lets you subcompose and measure content based on another child's measured result.\n\n**b** is wrong: there's no cached re-measure — it crashes. **c** and **d** are fabricated: the size doesn't double and no new child appears. That's precisely why separate mechanisms (intrinsics / SubcomposeLayout) exist for dependent measurements."
+    },
+    "refs": [
+      {
+        "title": "Custom layouts in Compose",
+        "url": "https://developer.android.com/develop/ui/compose/layouts/custom"
+      }
+    ]
+  },
+  {
+    "id": "cmp-ui-7",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Когда оправдано использовать `SubcomposeLayout` вместо обычного `Layout`, и какова его главная цена с точки зрения производительности?",
+      "en": "When is `SubcomposeLayout` justified over a plain `Layout`, and what is its main performance cost?"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Когда композиция части контента должна зависеть от результатов измерения другой части (например, `BoxWithConstraints`); цена — субкомпозиция выполняется в фазе Layout, что мешает пропустить рекомпозицию и дороже обычного Layout.",
+          "en": "When the composition of some content must depend on another part's measurement (e.g. `BoxWithConstraints`); the cost is that subcomposition runs during the Layout phase, defeating recomposition skipping and being more expensive than plain Layout."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Когда нужно отрисовать тени; SubcomposeLayout — единственный способ задать elevation, и он быстрее обычного Layout.",
+          "en": "When you need to draw shadows; SubcomposeLayout is the only way to set elevation and is faster than plain Layout."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Всегда вместо `Layout`, поскольку он строго превосходит обычный Layout по производительности и проще в использовании.",
+          "en": "Always, in place of `Layout`, since it strictly outperforms plain Layout and is simpler to use."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Только для интеропа с View-системой; SubcomposeLayout оборачивает `AndroidView`.",
+          "en": "Only for View interop; SubcomposeLayout wraps `AndroidView`."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`SubcomposeLayout` нужен, когда **состав (composition) одного контента должен зависеть от результата измерения другого**. Обычный `Layout` не может этого: composition уже завершена к началу Layout, а измерять можно только то, что уже скомпоновано. `SubcomposeLayout` откладывает композицию части детей до фазы Layout, позволяя сначала измерить один контент, а затем на основе размеров скомпоновать и измерить другой. На нём построены `BoxWithConstraints`, `LazyColumn`/`LazyRow` (ленивая субкомпозиция видимых элементов), `Scaffold`.\n\nГлавная цена: субкомпозиция происходит **в фазе Layout**, она дороже обычного измерения и нарушает оптимизации пропуска фаз (Composition уже не отделена чисто) — поэтому её не стоит применять без необходимости.\n\n**b** — выдумка: тени/elevation задаются через `Modifier.shadow`/`graphicsLayer`, и SubcomposeLayout не быстрее. **c** ложно: он медленнее и сложнее, применять «всегда» — антипаттерн. **d** неверно: интероп с View делается через `AndroidView`, это не связано с SubcomposeLayout.",
+      "en": "`SubcomposeLayout` is needed when **the composition of one piece of content must depend on another's measured result**. Plain `Layout` can't do this: composition is already finished before Layout begins, and you can only measure what's already composed. `SubcomposeLayout` defers composing some children until the Layout phase, letting you measure one content first and then compose/measure other content based on those sizes. It powers `BoxWithConstraints`, `LazyColumn`/`LazyRow` (lazy subcomposition of visible items), and `Scaffold`.\n\nThe main cost: subcomposition happens **during the Layout phase**, it's more expensive than ordinary measurement, and it undermines phase-skipping optimizations (Composition is no longer cleanly separated) — so don't reach for it without need.\n\n**b** is fabricated: shadows/elevation use `Modifier.shadow`/`graphicsLayer`, and SubcomposeLayout isn't faster. **c** is false: it's slower and more complex; using it \"always\" is an anti-pattern. **d** is wrong: View interop uses `AndroidView`, unrelated to SubcomposeLayout."
+    },
+    "refs": [
+      {
+        "title": "Custom layouts in Compose",
+        "url": "https://developer.android.com/develop/ui/compose/layouts/custom"
+      }
+    ],
+    "code": null
+  },
+  {
+    "id": "cmp-ui-8",
+    "difficulty": "senior",
+    "type": "single",
+    "q": {
+      "ru": "Вы встраиваете в Compose существующий `MapView` через `AndroidView`. Что критично сделать, чтобы View-внутри-Compose правильно жил по жизненному циклу и не утекал?",
+      "en": "You embed an existing `MapView` into Compose via `AndroidView`. What is critical to do so the View-inside-Compose follows lifecycle correctly and doesn't leak?"
+    },
+    "code": {
+      "lang": "kotlin",
+      "src": "AndroidView(\n    factory = { context -> MapView(context) },\n    update = { view -> /* push state into view */ }\n)\n// MapView needs onResume/onPause/onDestroy forwarded"
+    },
+    "options": [
+      {
+        "id": "a",
+        "text": {
+          "ru": "Пробросить события жизненного цикла из `LocalLifecycleOwner` (например, через `DisposableEffect` с `LifecycleEventObserver`) и освободить ресурсы в `onRelease`/`onDispose`; `factory` вызывается один раз, тяжёлую инициализацию держать там, а `update` — для реакции на изменение состояния.",
+          "en": "Forward lifecycle events from `LocalLifecycleOwner` (e.g. via a `DisposableEffect` with a `LifecycleEventObserver`) and release resources in `onRelease`/`onDispose`; `factory` runs once, keep heavy init there and use `update` for state changes."
+        }
+      },
+      {
+        "id": "b",
+        "text": {
+          "ru": "Создавать `MapView` заново в `update`-блоке при каждой рекомпозиции, чтобы View всегда был свежим.",
+          "en": "Recreate the `MapView` in the `update` block on every recomposition so the View is always fresh."
+        }
+      },
+      {
+        "id": "c",
+        "text": {
+          "ru": "Ничего: `AndroidView` автоматически пробрасывает весь жизненный цикл Activity во вложенный View, ручная работа не нужна.",
+          "en": "Nothing: `AndroidView` automatically forwards the full Activity lifecycle to the nested View; no manual work is needed."
+        }
+      },
+      {
+        "id": "d",
+        "text": {
+          "ru": "Обернуть `MapView` в `remember { }` без ключа и вызывать `onPause()` прямо в теле composable-функции при каждой рекомпозиции.",
+          "en": "Wrap `MapView` in `remember { }` without a key and call `onPause()` directly in the composable body on every recomposition."
+        }
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": {
+      "ru": "`AndroidView` создаёт View один раз в `factory` (он не вызывается при рекомпозиции — это место для тяжёлой инициализации), а `update` вызывается после composition и при каждом изменении прочитанного состояния — туда кладут «проталкивание» данных в View. Compose НЕ пробрасывает жизненный цикл во вложенный View автоматически. Для `MapView`, требующего `onResume/onPause/onDestroy/onLowMemory`, нужно вручную подписаться на `LocalLifecycleOwner.current.lifecycle` — обычно через `DisposableEffect`, регистрируя `LifecycleEventObserver` и снимая его в `onDispose`. Очистку ресурсов делают в `onRelease` у `AndroidView` (вызывается, когда View окончательно покидает композицию) и/или в `onDispose`.\n\n**b** неверно: пересоздавать View в `update` — гарантированная утечка и потеря состояния; создание — задача `factory`. **c** ложно: автопроброса жизненного цикла нет, отсюда утечки и чёрные карты. **d** опасно: вызывать `onPause()` в теле composable (side effect вне эффект-скоупа) и `remember` без ключа здесь не решают проблему жизненного цикла и нарушают модель сайд-эффектов Compose.",
+      "en": "`AndroidView` creates the View once in `factory` (not called on recomposition — the place for heavy init), and `update` runs after composition and whenever read state changes — that's where you push data into the View. Compose does NOT forward the lifecycle to the nested View automatically. For a `MapView` that needs `onResume/onPause/onDestroy/onLowMemory`, you must manually observe `LocalLifecycleOwner.current.lifecycle` — typically via `DisposableEffect`, registering a `LifecycleEventObserver` and removing it in `onDispose`. Release resources in `AndroidView`'s `onRelease` (invoked when the View permanently leaves composition) and/or `onDispose`.\n\n**b** is wrong: recreating the View in `update` guarantees leaks and state loss; creation belongs in `factory`. **c** is false: there's no automatic lifecycle forwarding, hence leaks and black maps. **d** is dangerous: calling `onPause()` in the composable body (a side effect outside an effect scope) and a keyless `remember` don't address lifecycle and violate Compose's side-effect model."
+    },
+    "refs": [
+      {
+        "title": "Use Views in Compose",
+        "url": "https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose"
+      }
+    ]
+  }
+]

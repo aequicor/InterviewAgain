@@ -1,0 +1,65 @@
+# ============================================================
+#  JetBrains IDEs (IntelliJ IDEA / WebStorm / Android Studio …)
+#  https://intellij-support.jetbrains.com/hc/en-us/articles/206544839
+# ============================================================
+
+# Whole IDE project folder (simplest, recommended for this static site)
+.idea/
+
+# …or, if you prefer to share some .idea/ config, comment the line above
+#   and uncomment the selective ignores below instead:
+# .idea/**/workspace.xml
+# .idea/**/tasks.xml
+# .idea/**/usage.statistics.xml
+# .idea/**/shelf
+# .idea/**/dictionaries
+# .idea/**/contentModel.xml
+# .idea/**/dataSources/
+# .idea/**/dataSources.local.xml
+# .idea/**/dynamic.xml
+# .idea/caches/
+
+# Module / project descriptor files
+*.iml
+*.ipr
+*.iws
+.idea_modules/
+
+# Build output
+out/
+cmake-build-*/
+
+# IDE plugins
+atlassian-ide-plugin.xml
+com_crashlytics_export_strings.xml
+crashlytics.properties
+crashlytics-build.properties
+fabric.properties
+
+# ============================================================
+#  OS noise
+# ============================================================
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ============================================================
+#  Tooling / local-only
+# ============================================================
+# Claude Code & local preview config (launch.json, etc.)
+.claude/
+
+# Python (local `python -m http.server`)
+__pycache__/
+*.py[cod]
+
+# Node (only if you ever add tooling)
+node_modules/
+
+# Logs & temp
+*.log
+*.tmp
